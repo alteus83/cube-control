@@ -14,13 +14,9 @@
 
 # Il progetto: Cube Control
 
-Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Codice su GitHub:
-`alteus83/cube-control`, ramo `main`. La vecchia copia in `alteus83/alteus83`
-(cartella `gamedeck-display`) è ferma alla Fase 2 e non va più aggiornata.
-
-**PROMEMORIA da ricordare all'utente a inizio sessione:** cancellare la vecchia copia
-`gamedeck-display` dal repository `alteus83/alteus83` (quando `cube-control` è su GitHub).
-Togliere questa riga quando è fatto.
+Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC:
+`C:\Gamedeck\cube-control`. Codice su GitHub: `alteus83/cube-control`, ramo `main`
+(la vecchia copia in `alteus83/alteus83` è stata cancellata).
 
 ## Versioni
 - Versione in `versione.py` (ora **1.0.0**), mostrata solo nel menu del tasto destro
