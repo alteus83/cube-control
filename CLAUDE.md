@@ -19,7 +19,7 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC
 (la vecchia copia in `alteus83/alteus83` è stata cancellata).
 
 ## Versioni
-- Versione in `versione.py` (ora **1.1.0**), mostrata solo nel menu del tasto destro
+- Versione in `versione.py` (ora **1.2.0**), mostrata solo nel menu del tasto destro
   accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
 - A ogni rilascio: aumenta la versione, scrivi le novità in `NOVITA.md`, rifai l'exe,
   crea l'etichetta git `vX.Y.Z`.
@@ -66,8 +66,16 @@ del software ufficiale Elgato, non con il codice.
    Menu col tasto destro (`menu.py` = js_api di pywebview, menu in `ui/`): schermata
    automatica/solo desktop/anteprima gioco (non salvata), sposta su monitor (salva
    `numero_monitor`), avvio automatico (salva `[avvio] automatico`), avvia ridotto a icona
-   (salva `[avvio] ridotto_a_icona`), riduci a icona, apri impostazioni (sempre con notepad.exe),
-   apri temi, chiudi. `menu.scrivi_config` cambia una riga di config.toml tenendo i commenti.
+   (salva `[avvio] ridotto_a_icona`), riduci a icona, Impostazioni..., apri temi, chiudi.
+   `menu.scrivi_config` cambia una riga di config.toml tenendo i commenti.
+   Finestra Impostazioni (`impostazioni.py` + `ui/impostazioni.*`): seconda finestra pywebview
+   sul monitor più grande, schede Generale/Stream Deck/Giochi e FPS/Sensori e grafici/Temi.
+   `CAMPI` elenca le chiavi gestite; salva solo i cambiati, applica subito quello che può,
+   altrimenti propone "Riavvia ora" (nuovo processo con `--riavvio`, che aspetta il mutex).
+   Stream Deck (`streamdeck.py`, `[streamdeck] coppia`): avvia StreamDeck.exe tramite
+   explorer.exe (permessi normali), legge i profili ProfilesV3 in sola lettura, mostra gli
+   abbinamenti gioco/profilo e scrive in log il profilo del gioco riconosciuto. Non cambia
+   i profili: Elgato non lo permette senza un plugin.
    Da fare: aggiornamento automatico da GitHub.
 5. Fatta: `GUIDA_STREAMDECK.md`. Si abbina solo dove esiste un profilo. Profili letti
    da `%APPDATA%\Elgato\StreamDeck\ProfilesV3`: Star Citizen (abbinato), MW4 (da abbinare),

@@ -1,0 +1,223 @@
+"""
+Finestra "Impostazioni" (si apre dal menu del tasto destro, sul monitor grande).
+
+La pagina e' ui/impostazioni.html; chiama questi metodi con window.pywebview.api.<nome>(...).
+Le impostazioni restano in config.toml: il pannello cambia solo le righe modificate,
+cosi' i commenti del file restano (e il file si puo' ancora aprire con il Blocco note).
+"""
+import json
+import os
+import subprocess
+import sys
+import threading
+import tomllib
+
+from menu import FILE_CONFIG, scrivi_config
+from percorsi import BASE
+
+# (sezione, chiave, tipo, predefinito, serve_riavvio)
+CAMPI = [
+    ("schermo", "numero_monitor", "int", 0, False),
+    ("schermo", "sempre_in_primo_piano", "bool", False, False),
+    ("avvio", "automatico", "bool", False, False),
+    ("avvio", "ridotto_a_icona", "bool", False, False),
+    ("streamdeck", "coppia", "bool", False, False),
+    ("aggiornamento", "secondi", "float", 1.0, False),
+    ("giochi", "secondi_per_entrare", "int", 3, True),
+    ("giochi", "secondi_per_uscire", "int", 8, True),
+    ("fps", "metodo", "str", "auto", True),
+    ("fps", "programma", "str", "", True),
+    ("fps", "ignora", "lista", [], True),
+    ("sensori", "vrm_sensore", "int", 5, True),
+    ("soglie", "cpu_calda", "int", 70, False),
+    ("soglie", "cpu_critica", "int", 85, False),
+    ("soglie", "gpu_calda", "int", 70, False),
+    ("soglie", "gpu_critica", "int", 83, False),
+    ("grafici", "secondi_storico", "int", 120, False),
+    ("grafici", "fps_massimo", "int", 200, False),
+]
+
+
+def _in_toml(tipo, valore):
+    if tipo == "bool":
+        return "true" if valore else "false"
+    if tipo == "int":
+        return str(int(valore))
+    if tipo == "float":
+        v = float(valore)
+        return str(int(v)) if v.is_integer() else str(v)
+    if tipo == "lista":
+        return json.dumps([str(x) for x in valore], ensure_ascii=False)
+    return json.dumps(str(valore), ensure_ascii=False)
+
+
+def _converti(tipo, valore):
+    if tipo == "bool":
+        return bool(valore)
+    if tipo == "int":
+        return int(float(valore))
+    if tipo == "float":
+        return float(valore)
+    if tipo == "lista":
+        if isinstance(valore, str):
+            valore = valore.splitlines()
+        return [x.strip() for x in valore if str(x).strip()]
+    return str(valore).strip()
+
+
+class ApiImpostazioni:
+    def __init__(self, cfg, api_menu, demo=False):
+        self._cfg = cfg                 # lo stesso dizionario usato dal resto del programma
+        self._menu = api_menu
+        self._demo = demo
+        self._finestra = None
+
+    # ---------- finestra
+    def _apri(self):
+        """Apre la finestra sul monitor piu' grande (o la riporta davanti se e' gia' aperta)."""
+        import webview
+        if self._finestra is not None:
+            try:
+                self._finestra.restore()
+                self._finestra.show()
+                return
+            except Exception:  # noqa: BLE001 - era stata chiusa
+                self._finestra = None
+        schermi = list(webview.screens)
+        grande = max(schermi, key=lambda s: s.width * s.height) if schermi else None
+        w, h = 820, 680
+        opzioni = {}
+        if grande is not None:
+            opzioni = {"x": grande.x + max(0, (grande.width - w) // 2),
+                       "y": grande.y + max(0, (grande.height - h) // 2)}
+        self._finestra = webview.create_window(
+            "Cube Control - Impostazioni", str(BASE / "ui" / "impostazioni.html"),
+            js_api=self, width=w, height=h, min_size=(700, 560), background_color="#0a1028", **opzioni)
+        self._finestra.events.closed += self._chiusa
+
+    def _chiusa(self):
+        self._finestra = None
+
+    def _chiudi_finestra(self):
+        if self._finestra is not None:
+            f, self._finestra = self._finestra, None
+            try:
+                f.destroy()
+            except Exception:  # noqa: BLE001
+                pass
+
+    # ---------- letture
+    def carica(self):
+        import webview
+        from avvio_automatico import esiste
+        from temi import elenco_temi
+        from versione import NOME, VERSIONE
+        import streamdeck
+        try:
+            with open(FILE_CONFIG, "rb") as f:
+                file_cfg = tomllib.load(f)
+        except Exception as e:  # noqa: BLE001
+            return {"errore": f"config.toml non si legge: {e}"}
+        valori = {}
+        for sez, chiave, tipo, predef, _ in CAMPI:
+            valori[f"{sez}.{chiave}"] = file_cfg.get(sez, {}).get(chiave, predef)
+        valori["avvio.automatico"] = esiste() if sys.platform == "win32" else valori["avvio.automatico"]
+        return {
+            "nome": NOME, "versione": VERSIONE,
+            "valori": valori,
+            "monitor": [{"n": i, "testo": f"Monitor {i} - {s.width}x{s.height}"}
+                        for i, s in enumerate(webview.screens, 1)],
+            "temi": elenco_temi(),
+            "streamdeck": self.stato_streamdeck(),
+        }
+
+    def stato_streamdeck(self):
+        import streamdeck
+        return {
+            "installato": streamdeck.percorso_exe() is not None,
+            "aperto": streamdeck.in_esecuzione(),
+            "abbinamenti": streamdeck.abbinamenti(),
+        }
+
+    # ---------- salvataggio
+    def salva(self, nuovi):
+        """nuovi = {"sezione.chiave": valore}. Restituisce cosa e' cambiato e se serve riavviare."""
+        cambiati, riavvio = [], False
+        for sez, chiave, tipo, predef, serve_riavvio in CAMPI:
+            k = f"{sez}.{chiave}"
+            if k not in nuovi:
+                continue
+            try:
+                valore = _converti(tipo, nuovi[k])
+            except (TypeError, ValueError):
+                return {"ok": False, "messaggio": f"Valore non valido per {k}"}
+            attuale = self._cfg.get(sez, {}).get(chiave, predef)
+            if k == "avvio.automatico" and sys.platform == "win32":
+                from avvio_automatico import esiste
+                attuale = esiste()               # conta cosa c'e' davvero in Windows
+            if attuale == valore:
+                continue
+            scrivi_config(sez, chiave, _in_toml(tipo, valore))
+            self._cfg.setdefault(sez, {})[chiave] = valore
+            cambiati.append(k)
+            riavvio = riavvio or serve_riavvio
+        self._applica(cambiati)
+        return {"ok": True, "cambiati": cambiati, "riavvio": riavvio}
+
+    def _applica(self, cambiati):
+        """Applica subito quello che si puo' applicare senza riavviare."""
+        fin = self._menu._finestra
+        if "schermo.numero_monitor" in cambiati and self._cfg["schermo"]["numero_monitor"] > 0:
+            self._menu.sposta_monitor(self._cfg["schermo"]["numero_monitor"])
+        if "schermo.sempre_in_primo_piano" in cambiati and fin is not None:
+            fin.on_top = bool(self._cfg["schermo"]["sempre_in_primo_piano"])
+        if "avvio.automatico" in cambiati:
+            from avvio_automatico import sincronizza
+            sincronizza(self._cfg)
+        if "streamdeck.coppia" in cambiati and self._cfg["streamdeck"]["coppia"]:
+            import streamdeck
+            print(streamdeck.avvia_se_serve())
+        if any(k.startswith(("soglie.", "grafici.")) for k in cambiati) and fin is not None:
+            imp = {"soglie": self._cfg.get("soglie", {}), "grafici": self._cfg.get("grafici", {})}
+            fin.evaluate_js(f"impostazioni({json.dumps(imp)})")
+
+    # ---------- azioni
+    def avvia_streamdeck(self):
+        import streamdeck
+        return streamdeck.avvia_se_serve()
+
+    def apri_temi(self):
+        os.startfile(str(BASE / "temi"))
+        return "ok"
+
+    def apri_tema(self, nome_file):
+        f = (BASE / "temi" / str(nome_file)).resolve()
+        if f.parent != (BASE / "temi").resolve() or not f.is_file():
+            return "non trovato"
+        blocco_note = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "notepad.exe")
+        subprocess.Popen([blocco_note, str(f)])
+        return "ok"
+
+    def apri_file(self):
+        blocco_note = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "notepad.exe")
+        subprocess.Popen([blocco_note, str(FILE_CONFIG)])
+        return "ok"
+
+    def chiudi(self):
+        threading.Timer(0.1, self._chiudi_finestra).start()
+        return "ok"
+
+    def riavvia(self):
+        """Avvia una nuova copia di Cube Control e chiude questa."""
+        if getattr(sys, "frozen", False):
+            comando = [sys.executable, "--riavvio"]
+        else:
+            py = sys.executable
+            pythonw = os.path.join(os.path.dirname(py), "pythonw.exe")
+            comando = [pythonw if os.path.isfile(pythonw) else py, str(BASE / "main.py"), "--riavvio"]
+        if self._demo:
+            comando.append("--demo")
+        print("Riavvio di Cube Control...")
+        subprocess.Popen(comando, cwd=str(BASE))
+        self._menu.chiudi()
+        return "ok"

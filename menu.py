@@ -47,6 +47,7 @@ class ApiMenu:
         self._finestra = None
         self._monitor_attuale = 0
         self._pieno = False
+        self._impostazioni = None               # ApiImpostazioni, collegata da main.py
 
     def _collega(self, finestra, monitor_attuale, pieno):
         self._finestra = finestra
@@ -103,9 +104,12 @@ class ApiMenu:
         return esiste()
 
     def apri_impostazioni(self):
-        # sempre con il Blocco note: cosi' Windows non chiede con quale app aprire i .toml
-        blocco_note = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "notepad.exe")
-        subprocess.Popen([blocco_note, str(FILE_CONFIG)])
+        """Apre la finestra Impostazioni sul monitor grande."""
+        if self._impostazioni is not None:
+            self._impostazioni._apri()
+        else:                                   # ripiego: il file con il Blocco note
+            blocco_note = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "notepad.exe")
+            subprocess.Popen([blocco_note, str(FILE_CONFIG)])
         return "ok"
 
     def riduci_a_icona(self):
@@ -123,7 +127,12 @@ class ApiMenu:
         return "ok"
 
     def chiudi(self):
-        print("Chiusura dal menu")
-        # la finestra va chiusa fuori da questa chiamata, altrimenti la pagina resta in attesa
-        threading.Timer(0.2, self._finestra.destroy).start()
+        print("Chiusura di Cube Control")
+
+        def chiudi_tutto():
+            if self._impostazioni is not None:
+                self._impostazioni._chiudi_finestra()
+            self._finestra.destroy()
+        # le finestre vanno chiuse fuori da questa chiamata, altrimenti la pagina resta in attesa
+        threading.Timer(0.2, chiudi_tutto).start()
         return "ok"

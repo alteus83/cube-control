@@ -46,6 +46,34 @@ def _trova_file(exe):
     return None
 
 
+def elenco_temi():
+    """Tutti i temi: [{'file', 'nome', 'exe' (lista, minuscolo), 'colore'}], per il pannello impostazioni."""
+    temi = []
+    if not CARTELLA.is_dir():
+        return temi
+    for f in sorted(CARTELLA.glob("*.toml")):
+        if f.name.startswith("_"):
+            continue
+        try:
+            with open(f, "rb") as fh:
+                dati = tomllib.load(fh)
+            errore = None
+        except Exception as e:  # noqa: BLE001
+            dati, errore = {}, str(e)
+        altri = dati.get("exe", [])
+        if isinstance(altri, str):
+            altri = [altri]
+        # prima i nomi scritti nel file (sono quelli veri del gioco), poi quello ricavato dal nome del tema
+        exe = [str(x).lower() for x in altri]
+        if f.stem.lower() + ".exe" not in exe:
+            exe.append(f.stem.lower() + ".exe")
+        colore = (dati.get("colori") or {}).get("principale")
+        temi.append({"file": f.name, "nome": str(dati.get("nome") or f.stem), "exe": exe,
+                     "colore": colore if isinstance(colore, str) and HEX.match(colore) else None,
+                     "errore": errore})
+    return temi
+
+
 def _colore(valore, nome, avvisi):
     if valore is None or valore == "":
         return None

@@ -46,6 +46,7 @@ def disegna():
 def main():
     img = disegna()
     img.resize((256, 256), Image.LANCZOS).save(RADICE / "icona.png")
+    img.resize((256, 256), Image.LANCZOS).save(RADICE / "ui" / "icona.png")    # per il pannello impostazioni
     img.resize((256, 256), Image.LANCZOS).save(
         RADICE / "icona.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     print("Icona salvata: icona.ico e icona.png")

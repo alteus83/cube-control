@@ -4,6 +4,11 @@ Lo Stream Deck cambia profilo da solo quando si apre un programma abbinato.
 Si fa dal software Elgato, non da Cube Control. **Si abbina solo dove esiste
 già un profilo**: i giochi senza profilo non si toccano.
 
+**Controllo veloce:** in Cube Control, tasto destro → **Impostazioni...** → scheda
+**Stream Deck**: vedi quali giochi hanno un profilo e quali profili non sono ancora
+abbinati (pallino arancione). Con la spunta "Lavora in coppia" Cube Control avvia anche
+il software Stream Deck se non è aperto.
+
 ## Situazione trovata sul tuo PC
 | Profilo | Abbinato a | Cosa fare |
 |---|---|---|

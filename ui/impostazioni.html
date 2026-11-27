@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Cube Control - Impostazioni</title>
+<link rel="stylesheet" href="impostazioni.css">
+</head>
+<body>
+<header>
+  <img src="icona.png" alt="">
+  <h1>Cube Control <small id="versione"></small></h1>
+</header>
+
+<nav>
+  <button data-scheda="generale" class="attiva">Generale</button>
+  <button data-scheda="streamdeck">Stream Deck</button>
+  <button data-scheda="giochi">Giochi e FPS</button>
+  <button data-scheda="sensori">Sensori e grafici</button>
+  <button data-scheda="temi">Temi</button>
+</nav>
+
+<main>
+  <!-- ===== GENERALE ===== -->
+  <section id="generale" class="scheda attiva">
+    <h2>Schermata</h2>
+    <label class="riga">Monitor della schermata
+      <select data-campo="schermo.numero_monitor" data-tipo="int" id="sel-monitor"></select></label>
+    <label class="spunta"><input type="checkbox" data-campo="schermo.sempre_in_primo_piano">
+      Sempre in primo piano <em>la schermata resta sopra le altre finestre</em></label>
+    <label class="riga">Aggiorna i dati ogni
+      <span><input type="number" min="0.25" max="10" step="0.25" data-campo="aggiornamento.secondi" data-tipo="float"> secondi</span></label>
+
+    <h2>Avvio</h2>
+    <label class="spunta"><input type="checkbox" data-campo="avvio.automatico">
+      Avvia con Windows <em>parte da solo all'accensione, senza chiedere i permessi</em></label>
+    <label class="spunta"><input type="checkbox" data-campo="avvio.ridotto_a_icona">
+      Avvia ridotto a icona <em>si riapre cliccando l'icona nella barra delle applicazioni</em></label>
+  </section>
+
+  <!-- ===== STREAM DECK ===== -->
+  <section id="streamdeck" class="scheda">
+    <h2>Lavoro in coppia</h2>
+    <label class="spunta"><input type="checkbox" data-campo="streamdeck.coppia">
+      Lavora in coppia con lo Stream Deck
+      <em>se il software Elgato non è aperto lo avvia, e segnala quale profilo usa ogni gioco</em></label>
+    <p class="stato" id="sd-stato"></p>
+    <p class="nota">I profili cambiano da soli con gli <b>Smart Profiles</b> del software Elgato:
+      ogni profilo va abbinato al file .exe del suo gioco (vedi GUIDA_STREAMDECK.md).
+      Cube Control li legge soltanto, non li modifica.</p>
+    <h2>Giochi e profili</h2>
+    <table><thead><tr><th>Gioco</th><th>Profilo Stream Deck</th></tr></thead>
+      <tbody id="sd-tabella"></tbody></table>
+    <div class="azioni"><button id="sd-aggiorna">Aggiorna elenco</button>
+      <button id="sd-avvia">Avvia Stream Deck</button></div>
+  </section>
+
+  <!-- ===== GIOCHI E FPS ===== -->
+  <section id="giochi" class="scheda">
+    <h2>Riconoscimento del gioco</h2>
+    <label class="riga">Secondi prima di passare alla schermata gioco
+      <input type="number" min="1" max="60" data-campo="giochi.secondi_per_entrare" data-tipo="int"></label>
+    <label class="riga">Secondi prima di tornare al desktop
+      <input type="number" min="1" max="120" data-campo="giochi.secondi_per_uscire" data-tipo="int"></label>
+    <h2>FPS</h2>
+    <label class="riga">Come leggere gli FPS
+      <select data-campo="fps.metodo">
+        <option value="auto">Automatico (consigliato)</option>
+        <option value="presentmon">Solo PresentMon</option>
+        <option value="rtss">Solo RTSS</option>
+        <option value="nessuno">Non leggere gli FPS</option>
+      </select></label>
+    <label class="riga">Gioco da seguire <em>vuoto = automatico, es. eldenring.exe</em>
+      <input type="text" data-campo="fps.programma" placeholder="automatico"></label>
+    <label class="blocco">Programmi da ignorare <em>uno per riga, es. miaapp.exe</em>
+      <textarea rows="4" data-campo="fps.ignora" data-tipo="lista"></textarea></label>
+  </section>
+
+  <!-- ===== SENSORI E GRAFICI ===== -->
+  <section id="sensori" class="scheda">
+    <h2>Sensori</h2>
+    <label class="riga">Sensore della temperatura VRM <em>se non coincide con AIDA64 prova un altro numero</em>
+      <select data-campo="sensori.vrm_sensore" data-tipo="int">
+        <option value="0">Non mostrare</option><option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+      </select></label>
+    <h2>Colore delle temperature (°C)</h2>
+    <div class="griglia">
+      <span></span><b class="giallo">Calda (giallo)</b><b class="rosso">Critica (rosso)</b>
+      <span>CPU</span><input type="number" min="30" max="110" data-campo="soglie.cpu_calda" data-tipo="int">
+        <input type="number" min="30" max="110" data-campo="soglie.cpu_critica" data-tipo="int">
+      <span>GPU</span><input type="number" min="30" max="110" data-campo="soglie.gpu_calda" data-tipo="int">
+        <input type="number" min="30" max="110" data-campo="soglie.gpu_critica" data-tipo="int">
+    </div>
+    <h2>Grafici</h2>
+    <label class="riga">Secondi di storia nei grafici
+      <input type="number" min="10" max="600" data-campo="grafici.secondi_storico" data-tipo="int"></label>
+    <label class="riga">Massimo del grafico FPS <em>si allarga da solo se superato</em>
+      <input type="number" min="30" max="1000" step="10" data-campo="grafici.fps_massimo" data-tipo="int"></label>
+  </section>
+
+  <!-- ===== TEMI ===== -->
+  <section id="temi" class="scheda">
+    <h2>Temi dei giochi</h2>
+    <p class="nota">Ogni gioco ha un file nella cartella <b>temi</b>. Clicca un tema per modificarlo
+      con il Blocco note: le modifiche valgono dalla prossima volta che apri il gioco.</p>
+    <div id="elenco-temi"></div>
+    <div class="azioni"><button id="apri-temi">Apri cartella temi</button></div>
+  </section>
+</main>
+
+<footer>
+  <button id="file-avanzato" class="leggero">Apri file avanzato</button>
+  <span id="messaggio"></span>
+  <button id="riavvia" class="evidenza" hidden>Riavvia ora</button>
+  <button id="chiudi">Chiudi</button>
+  <button id="salva" class="primario">Salva</button>
+</footer>
+<script src="impostazioni.js"></script>
+</body>
+</html>

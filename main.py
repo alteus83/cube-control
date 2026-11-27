@@ -14,6 +14,7 @@ Uso:
 import argparse
 import json
 import sys
+import threading
 import time
 import tomllib
 from percorsi import BASE
@@ -68,12 +69,16 @@ def ciclo_aggiornamento(finestra, cfg, demo):
     if not demo and cfg.get("avvio", {}).get("ridotto_a_icona", False):
         finestra.minimize()                     # parte ridotto a icona: si riapre dalla barra
 
+    import streamdeck
     from temi import carica_tema
+
+    if not demo and streamdeck.attivo(cfg):
+        # aspetto un po': all'accensione del PC il software Elgato potrebbe partire da solo
+        threading.Timer(20, lambda: print(streamdeck.avvia_se_serve())).start()
 
     rilevatore = RilevatoreGioco(cfg)
     ultimo_gioco = None
     nome_tema = None            # nome mostrato se il tema ne ha uno suo
-    pausa = float(cfg.get("aggiornamento", {}).get("secondi", 1))
     try:
         while True:
             dati = lettore.leggi()
@@ -89,6 +94,9 @@ def ciclo_aggiornamento(finestra, cfg, demo):
                         print("  ATTENZIONE tema:", a)
                     print("  Tema:", "trovato" if tema else f"nessuno (per averlo crea temi\\{exe.lower().removesuffix('.exe')}.toml)")
                     nome_tema = tema["nome"] if tema else None
+                    if streamdeck.attivo(cfg):
+                        profilo = streamdeck.profilo_per_exe(exe)
+                        print("  Profilo Stream Deck:", profilo or "nessuno abbinato a questo gioco")
                     try:
                         finestra.evaluate_js(f"impostaTema({json.dumps(tema)})")
                     except Exception:  # noqa: BLE001 - finestra chiusa
@@ -102,7 +110,8 @@ def ciclo_aggiornamento(finestra, cfg, demo):
                 finestra.evaluate_js(f"aggiorna({json.dumps(dati)})")
             except Exception:  # noqa: BLE001 - finestra chiusa
                 break
-            time.sleep(pausa)
+            # riletto ogni volta: si puo' cambiare dal pannello impostazioni senza riavviare
+            time.sleep(max(0.25, float(cfg.get("aggiornamento", {}).get("secondi", 1))))
     finally:
         if hasattr(lettore, "chiudi"):
             lettore.chiudi()
@@ -150,16 +159,29 @@ def messaggi_su_file():
 _mutex = None
 
 
-def gia_in_esecuzione():
-    """True se un altro Cube Control e' gia' aperto (per esempio partito da solo con Windows)."""
+def gia_in_esecuzione(attesa=0):
+    """
+    True se un altro Cube Control e' gia' aperto (per esempio partito da solo con Windows).
+    Con attesa > 0 aspetta fino a quei secondi che l'altro si chiuda (serve al riavvio).
+    """
     global _mutex
     if sys.platform != "win32":
         return False
     import ctypes
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     k32.CreateMutexW.restype = ctypes.c_void_p
-    _mutex = k32.CreateMutexW(None, False, "Global\\CubeControl")
-    return ctypes.get_last_error() == 183          # ERROR_ALREADY_EXISTS
+    k32.CloseHandle.argtypes = [ctypes.c_void_p]
+    fine = time.monotonic() + attesa
+    while True:
+        # "Local\": vale per la sessione dell'utente, con o senza permessi di amministratore
+        _mutex = k32.CreateMutexW(None, False, "Local\\CubeControl")
+        if ctypes.get_last_error() != 183:             # ERROR_ALREADY_EXISTS
+            return False
+        k32.CloseHandle(_mutex)
+        _mutex = None
+        if time.monotonic() >= fine:
+            return True
+        time.sleep(0.5)
 
 
 def main():
@@ -169,6 +191,7 @@ def main():
     parser.add_argument("--finestra", action="store_true", help="finestra normale per prove")
     parser.add_argument("--sensori", action="store_true", help="elenca tutti i sensori")
     parser.add_argument("--fps", action="store_true", help="prova la lettura degli FPS")
+    parser.add_argument("--riavvio", action="store_true", help="(interno) aspetta che la copia precedente si chiuda")
     args = parser.parse_args()
 
     if args.fps:
@@ -179,7 +202,7 @@ def main():
         salva_elenco_sensori()
         return
 
-    if not args.demo and not args.finestra and gia_in_esecuzione():
+    if not args.demo and not args.finestra and gia_in_esecuzione(attesa=20 if args.riavvio else 0):
         print("Cube Control e' gia' in esecuzione: non ne apro un secondo.")
         return
 
@@ -193,8 +216,10 @@ def main():
     altezza = int(cfg["schermo"]["altezza"])
     pagina = str(BASE / "ui" / "index.html")
 
+    from impostazioni import ApiImpostazioni
     from menu import ApiMenu
     api = ApiMenu(cfg, demo=args.demo)          # azioni del menu del tasto destro
+    api._impostazioni = ApiImpostazioni(cfg, api, demo=args.demo)   # finestra Impostazioni
 
     schermo = None if args.finestra else scegli_schermo(webview, cfg)
     if schermo is None:

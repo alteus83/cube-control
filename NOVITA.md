@@ -2,6 +2,15 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.2.0 - 27/11/2026
+- Nuova finestra **Impostazioni** (tasto destro → Impostazioni...), sul monitor grande:
+  schede Generale, Stream Deck, Giochi e FPS, Sensori e grafici, Temi. Pulsante Salva,
+  e "Riavvia ora" quando una modifica ha bisogno del riavvio.
+- **Lavoro in coppia con lo Stream Deck**: avvia il software Elgato se non è aperto,
+  mostra quali giochi hanno un profilo e quali profili non sono abbinati, e in `log.txt`
+  scrive il profilo del gioco riconosciuto.
+- La velocità di aggiornamento dei dati si cambia senza riavviare.
+
 ## 1.1.0 - 27/11/2026
 - Menu: nuova voce **Riduci a icona** (si riapre dalla barra delle applicazioni).
 - Menu: nuova opzione **Avvia ridotto a icona** (salvata in `config.toml`, `[avvio] ridotto_a_icona`).
