@@ -141,7 +141,8 @@ def messaggi_su_file():
     if sys.stdout is None or sys.stderr is None:
         log = open(BASE / "log.txt", "w", encoding="utf-8", buffering=1)
         sys.stdout = sys.stderr = log
-        print("Cube Control avviato alle", time.strftime("%H:%M:%S"))
+        from versione import NOME, VERSIONE
+        print(f"{NOME} {VERSIONE} avviato alle", time.strftime("%H:%M:%S"))
 
 
 _mutex = None

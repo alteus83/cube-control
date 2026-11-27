@@ -18,6 +18,16 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Codice su GitHu
 `alteus83/cube-control`, ramo `main`. La vecchia copia in `alteus83/alteus83`
 (cartella `gamedeck-display`) è ferma alla Fase 2 e non va più aggiornata.
 
+**PROMEMORIA da ricordare all'utente a inizio sessione:** cancellare la vecchia copia
+`gamedeck-display` dal repository `alteus83/alteus83` (quando `cube-control` è su GitHub).
+Togliere questa riga quando è fatto.
+
+## Versioni
+- Versione in `versione.py` (ora **1.0.0**), mostrata solo nel menu del tasto destro
+  accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
+- A ogni rilascio: aumenta la versione, scrivi le novità in `NOVITA.md`, rifai l'exe,
+  crea l'etichetta git `vX.Y.Z`.
+
 Sostituisce AIDA64 sul monitor piccolo da 5" (Windows lo vede come **800x600**,
 collegato sotto il monitor principale). Mostra i dati del PC e cambia schermata
 quando parte un gioco. Lo Stream Deck MK2 si gestisce con gli **Smart Profiles**

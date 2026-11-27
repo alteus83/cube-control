@@ -24,19 +24,44 @@ def cubecontrol_aperto():
     return False
 
 
+def file_versione():
+    """Scrive le informazioni di versione che Windows mostra in Proprieta' > Dettagli dell'exe."""
+    sys.path.insert(0, str(RADICE))
+    from versione import NOME, VERSIONE
+    n = [int(x) for x in VERSIONE.split(".")] + [0]
+    testo = f"""VSVersionInfo(
+  ffi=FixedFileInfo(filevers=({n[0]}, {n[1]}, {n[2]}, 0), prodvers=({n[0]}, {n[1]}, {n[2]}, 0)),
+  kids=[StringFileInfo([StringTable('041004b0', [
+    StringStruct('ProductName', '{NOME}'),
+    StringStruct('FileDescription', '{NOME}'),
+    StringStruct('FileVersion', '{VERSIONE}'),
+    StringStruct('ProductVersion', '{VERSIONE}'),
+    StringStruct('OriginalFilename', 'CubeControl.exe')])]),
+    VarFileInfo([VarStruct('Translation', [0x0410, 1200])])]
+)
+"""
+    percorso = RADICE / "build" / "versione_exe.txt"
+    percorso.parent.mkdir(exist_ok=True)
+    percorso.write_text(testo, encoding="utf-8")
+    return percorso, VERSIONE
+
+
 def main():
     if cubecontrol_aperto():
         print("ERRORE: Cube Control e' aperto. Chiudilo (tasto destro sulla schermata > Chiudi Cube Control)")
         print("e rilancia crea_exe.bat.")
         sys.exit(1)
+    info_versione, versione = file_versione()
+    print(f"Versione {versione}")
     comando = [
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
         "--onedir", "--noconsole", "--uac-admin",
         "--name", "CubeControl", "--icon", str(RADICE / "icona.ico"),
+        "--version-file", str(info_versione),
         "--distpath", str(DIST), "--workpath", str(RADICE / "build"), "--specpath", str(RADICE / "build"),
         "--collect-all", "webview", "--collect-all", "clr_loader", "--collect-all", "pythonnet",
         "--hidden-import", "clr",
-        *[x for m in ("giochi", "sensori", "fps", "rtss", "temi", "avvio_automatico", "percorsi", "menu")
+        *[x for m in ("giochi", "sensori", "fps", "rtss", "temi", "avvio_automatico", "percorsi", "menu", "versione")
           for x in ("--hidden-import", m)],
         "--paths", str(RADICE),
         str(RADICE / "main.py"),
@@ -77,7 +102,7 @@ def main():
     for f in (RADICE / "temi").iterdir():
         if f.is_file() and (f.name == "_modello.toml" or not (USCITA / "temi" / f.name).exists()):
             shutil.copy2(f, USCITA / "temi" / f.name)
-    for doc in ("LEGGIMI.md", "GUIDA_STREAMDECK.md"):
+    for doc in ("LEGGIMI.md", "GUIDA_STREAMDECK.md", "NOVITA.md"):
         shutil.copy2(RADICE / doc, USCITA / doc)
 
     print(f"\nFatto! Il programma e' in: {USCITA}")

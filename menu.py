@@ -59,7 +59,10 @@ class ApiMenu:
         schermi = []
         for i, s in enumerate(webview.screens, 1):
             schermi.append({"n": i, "testo": f"Monitor {i} - {s.width}x{s.height}"})
+        from versione import NOME, VERSIONE
         return {
+            "nome": NOME,
+            "versione": VERSIONE,
             "monitor": schermi,
             "monitor_attuale": self._monitor_attuale,
             "avvio_automatico": esiste(),

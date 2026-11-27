@@ -278,6 +278,11 @@ async function apriMenu(x, y) {
   if (a) {
     try {
       const st = await a.stato();
+      const titolo = menu.querySelector(".m-titolo");
+      titolo.textContent = st.nome;
+      const ver = document.createElement("small");
+      ver.textContent = "v" + st.versione;
+      titolo.appendChild(ver);
       elenco.innerHTML = "";
       st.monitor.forEach(m => {
         const v = document.createElement("div");
