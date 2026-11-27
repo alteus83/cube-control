@@ -153,6 +153,13 @@ body.mouse, body.mouse * { cursor: default; }      /* il puntatore si vede solo 
 #g-sfondo.attivo { opacity: 1; }
 #vista-gioco > *:not(#g-sfondo) { position: relative; z-index: 1; }
 .nascosto { display: none !important; }
+/* etichetta mentre si prova un tema dalle Impostazioni */
+#vista-gioco > #g-prova {
+  position: absolute; z-index: 3; right: 24px; top: 70px;
+  background: rgba(0,0,0,.78); color: #fff; border: 2px solid var(--acc); border-radius: 20px;
+  padding: 4px 16px; font-size: 16px; font-weight: 700; letter-spacing: 2px;
+}
+#vista-gioco > #g-prova[hidden] { display: none; }
 .g-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px;
   border-bottom: 2px solid var(--acc); padding: 0 4px 2px; flex: none; height: 54px; }
 .g-nome { font-size: 38px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; overflow: hidden;

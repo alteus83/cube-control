@@ -135,11 +135,45 @@ function tempoHMS(sec) {
 }
 
 // ---- temi per gioco (arrivano da Python quando parte un gioco)
-let temaGioco = null;
+let temaGioco = null;      // tema mostrato adesso
+let temaReale = null;      // tema del gioco vero (diverso da temaGioco solo durante una prova)
+let prova = null;          // { nome, fine, timer, tonoSalvato } mentre si prova un tema
 
 function impostaTema(tema) {                 // chiamata da Python prima che parta la schermata gioco
-  temaGioco = tema || null;
+  temaReale = tema || null;
+  if (prova) return;                         // durante una prova lo applico alla fine
+  temaGioco = temaReale;
   applicaTema();
+}
+
+// prova di un tema dalle Impostazioni: lo mostra per qualche secondo, poi torna a quello vero
+function provaTema(tema, nome, secondi) {
+  if (prova) { clearTimeout(prova.timer); clearInterval(prova.conta); }
+  const tonoSalvato = prova ? prova.tonoSalvato : tonoGioco;
+  const fine = Date.now() + secondi * 1000;
+  const badge = document.getElementById("g-prova");
+  prova = { nome, fine, tonoSalvato,
+            timer: setTimeout(fineProva, secondi * 1000),
+            conta: setInterval(() => {         // conto alla rovescia, anche se i dati arrivano piano
+              badge.textContent = `PROVA TEMA · ${Math.max(0, Math.ceil((fine - Date.now()) / 1000))}s`;
+            }, 250) };
+  temaGioco = tema;
+  applicaTema();
+  if (ultimiDati) gestisciGioco(ultimiDati);
+  GRAFICI.forEach(disegna);
+}
+
+function fineProva() {
+  if (!prova) return;
+  clearInterval(prova.conta);
+  tonoGioco = prova.tonoSalvato;
+  document.documentElement.style.setProperty("--h", tonoGioco);
+  prova = null;
+  document.getElementById("g-prova").hidden = true;
+  temaGioco = temaReale;
+  applicaTema();
+  if (ultimiDati) gestisciGioco(ultimiDati);
+  GRAFICI.forEach(disegna);
 }
 
 function applicaTema() {
@@ -188,15 +222,19 @@ function gestisciGioco(dati) {
   let gi = dati.gioco || { modo: "desktop" };
   if (schermataScelta === "desktop") gi = { modo: "desktop" };
   if (schermataScelta === "gioco" && gi.modo !== "gioco") gi = { modo: "gioco", nome: "Anteprima", exe: "anteprima", secondi: 0 };
+  if (prova) gi = { modo: "gioco", nome: prova.nome, exe: null, secondi: gi.secondi || 0 };
+  const badge = document.getElementById("g-prova");
+  badge.hidden = !prova;
+  if (prova) badge.textContent = `PROVA TEMA · ${Math.max(0, Math.ceil((prova.fine - Date.now()) / 1000))}s`;
   if (gi.modo !== modoAttuale) {
     modoAttuale = gi.modo;
     document.body.classList.toggle("gioco", modoAttuale === "gioco");
     sessione = { min: null, max: 0, somma: 0, n: 0 };
-    if (modoAttuale === "gioco") {
+    if (modoAttuale === "gioco" && !prova) {
       tonoGioco = tonoDa(gi.exe || gi.nome || "");
       document.documentElement.style.setProperty("--h", tonoGioco);
       applicaTema();                          // il colore automatico dipende dal gioco
-    }
+    } else if (modoAttuale === "gioco") applicaTema();
   }
   if (modoAttuale !== "gioco") return;
   document.getElementById("g-nome").textContent = gi.nome || "GIOCO";

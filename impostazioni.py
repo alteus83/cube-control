@@ -190,6 +190,22 @@ class ApiImpostazioni:
         os.startfile(str(BASE / "temi"))
         return "ok"
 
+    def prova_tema(self, nome_file, secondi=15):
+        """Mostra il tema sulla schermata piccola per qualche secondo, poi torna a quello vero."""
+        from temi import carica_tema_dal_nome
+        tema, avvisi = carica_tema_dal_nome(nome_file)
+        if tema is None:
+            return "; ".join(avvisi) or "tema non valido"
+        fin = self._menu._finestra
+        if fin is None:
+            return "schermata non disponibile"
+        if self._menu._nascosta:
+            self._menu.mostra()                 # se era ridotta a icona la faccio vedere
+        nome = tema["nome"] or nome_file.removesuffix(".toml")
+        fin.evaluate_js(f"provaTema({json.dumps(tema)}, {json.dumps(nome)}, {int(secondi)})")
+        print(f"Prova del tema {nome_file} per {secondi} secondi")
+        return "ok"
+
     def apri_tema(self, nome_file):
         f = (BASE / "temi" / str(nome_file)).resolve()
         if f.parent != (BASE / "temi").resolve() or not f.is_file():

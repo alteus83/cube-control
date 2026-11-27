@@ -53,7 +53,7 @@ def scegli_schermo(webview, cfg):
     return None
 
 
-def ciclo_aggiornamento(finestra, cfg, demo):
+def ciclo_aggiornamento(finestra, cfg, demo, api):
     """Gira in sottofondo: legge i sensori e li manda alla schermata."""
     from giochi import RilevatoreGioco
     from sensori import LettoreSensori, SensoriDemo
@@ -66,8 +66,10 @@ def ciclo_aggiornamento(finestra, cfg, demo):
 
     impostazioni = {"soglie": cfg.get("soglie", {}), "grafici": cfg.get("grafici", {})}
     finestra.evaluate_js(f"impostazioni({json.dumps(impostazioni)})")
+    if api._vassoio is not None:
+        api._vassoio.avvia()                    # icona vicino all'orologio
     if not demo and cfg.get("avvio", {}).get("ridotto_a_icona", False):
-        finestra.minimize()                     # parte ridotto a icona: si riapre dalla barra
+        api.riduci_a_icona()                    # parte nascosto: si riapre dall'icona vicino all'orologio
 
     import streamdeck
     from temi import carica_tema
@@ -220,6 +222,8 @@ def main():
     from menu import ApiMenu
     api = ApiMenu(cfg, demo=args.demo)          # azioni del menu del tasto destro
     api._impostazioni = ApiImpostazioni(cfg, api, demo=args.demo)   # finestra Impostazioni
+    from vassoio import Vassoio
+    api._vassoio = Vassoio(api)                 # icona nell'area di notifica
 
     schermo = None if args.finestra else scegli_schermo(webview, cfg)
     if schermo is None:
@@ -241,7 +245,7 @@ def main():
                        if (s.x, s.y, s.width, s.height) == (schermo.x, schermo.y, schermo.width, schermo.height)), 0)
         api._collega(finestra, numero, pieno=True)
 
-    webview.start(ciclo_aggiornamento, (finestra, cfg, args.demo), debug=False)
+    webview.start(ciclo_aggiornamento, (finestra, cfg, args.demo, api), debug=False)
 
 
 if __name__ == "__main__":

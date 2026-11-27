@@ -70,9 +70,22 @@ function mostraTemi(temi) {
     const sotto = document.createElement("small");
     sotto.textContent = t.errore ? "errore nel file: aprilo per correggere" : t.exe[0];
     testo.append(nome, sotto);
-    d.append(pallino, testo);
-    d.title = t.file;
-    d.onclick = () => pywebview.api.apri_tema(t.file);
+    const modifica = document.createElement("button");
+    modifica.className = "modifica"; modifica.textContent = "Modifica";
+    modifica.title = "Apri il file del tema con il Blocco note";
+    modifica.onclick = ev => { ev.stopPropagation(); pywebview.api.apri_tema(t.file); };
+    d.append(pallino, testo, modifica);
+    d.title = "Clicca per provarlo 15 secondi sulla schermata piccola";
+    d.onclick = async () => {
+      if (t.errore) { pywebview.api.apri_tema(t.file); return; }
+      const r = await pywebview.api.prova_tema(t.file);
+      if (r === "ok") {
+        messaggio(`Prova del tema "${t.nome}" sulla schermata piccola per 15 secondi`, "ok");
+        document.querySelectorAll(".tema").forEach(x => x.classList.remove("in-prova"));
+        d.classList.add("in-prova");
+        setTimeout(() => d.classList.remove("in-prova"), 15000);
+      } else messaggio(r, "errore");
+    };
     box.appendChild(d);
   });
 }

@@ -41,8 +41,10 @@ per aggiornare il percorso.
 Puoi scegliere la schermata (automatica, solo desktop, anteprima gioco), spostarla su
 un altro monitor, attivare o togliere l'avvio automatico, farlo partire ridotto a icona,
 **ridurlo a icona** subito, aprire le **Impostazioni** o la cartella dei temi, e
-**chiudere Cube Control**. Per far ricomparire la schermata ridotta a icona,
-clicca l'icona di Cube Control nella barra delle applicazioni. Monitor, avvio automatico e
+**chiudere Cube Control**. Ridotto a icona, Cube Control sparisce anche dalla barra
+delle applicazioni e resta solo la sua icona **vicino all'orologio** (se non la vedi,
+guarda tra le icone nascoste sotto la freccina ^): un clic la fa ricomparire, il tasto
+destro apre Mostra schermata / Impostazioni... / Chiudi. Monitor, avvio automatico e
 avvio ridotto vengono salvati in `config.toml`; la scelta della schermata vale finché non
 chiudi il programma.
 
@@ -51,6 +53,8 @@ finestra sul monitor grande, con le schede Generale, Stream Deck, Giochi e FPS, 
 grafici, Temi. Cambia quello che vuoi e premi **Salva**. Quasi tutto vale subito; se serve
 riavviare compare il pulsante **Riavvia ora**. Le impostazioni restano nel file
 `config.toml` ("Apri file avanzato" lo apre con il Blocco note).
+Nella scheda **Temi**, un clic su un tema lo **prova per 15 secondi** sulla schermata
+piccola, poi torna da sola a quella vera; **Modifica** apre il file del tema.
 
 **Stream Deck in coppia:** nella scheda Stream Deck delle impostazioni, la spunta
 "Lavora in coppia con lo Stream Deck" fa avviare il software Elgato se non è aperto e

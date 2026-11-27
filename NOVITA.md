@@ -2,6 +2,15 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.3.0 - 27/11/2026
+- **Riduci a icona** ora nasconde Cube Control anche dalla barra delle applicazioni: resta
+  solo l'icona vicino all'orologio. Clic sull'icona = la schermata ricompare; tasto destro
+  sull'icona = Mostra schermata, Impostazioni..., Chiudi Cube Control.
+- Vale anche per "Avvia ridotto a icona".
+- Impostazioni → Temi: **clic su un tema = prova di 15 secondi** sulla schermata piccola,
+  con il conto alla rovescia; poi torna da sola alla schermata vera. Il pulsante
+  **Modifica** apre il file del tema.
+
 ## 1.2.0 - 27/11/2026
 - Nuova finestra **Impostazioni** (tasto destro → Impostazioni...), sul monitor grande:
   schede Generale, Stream Deck, Giochi e FPS, Sensori e grafici, Temi. Pulsante Salva,

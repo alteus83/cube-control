@@ -64,6 +64,12 @@ td.da::before { content: "● "; color: #ffb347; }
 .tema i { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); }
 .tema b { display: block; } .tema small { color: var(--tenue); font-size: 12px; }
 .tema.errore small { color: #ff8a92; }
+.tema > div { flex: 1; min-width: 0; }
+.tema small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tema.in-prova { border-color: var(--verde); box-shadow: 0 0 0 1px var(--verde); }
+.tema button.modifica { flex: none; background: none; border: 1px solid var(--bordo); color: var(--tenue);
+  border-radius: 5px; padding: 3px 8px; font-size: 12px; cursor: pointer; }
+.tema button.modifica:hover { color: var(--testo); border-color: var(--blu); }
 
 .azioni { display: flex; gap: 10px; margin-top: 14px; }
 button { font: inherit; }

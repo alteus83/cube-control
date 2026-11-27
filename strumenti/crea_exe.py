@@ -61,7 +61,7 @@ def main():
         "--distpath", str(DIST), "--workpath", str(RADICE / "build"), "--specpath", str(RADICE / "build"),
         "--collect-all", "webview", "--collect-all", "clr_loader", "--collect-all", "pythonnet",
         "--hidden-import", "clr",
-        *[x for m in ("giochi", "sensori", "fps", "rtss", "temi", "avvio_automatico", "percorsi", "menu", "versione", "impostazioni", "streamdeck")
+        *[x for m in ("giochi", "sensori", "fps", "rtss", "temi", "avvio_automatico", "percorsi", "menu", "versione", "impostazioni", "streamdeck", "vassoio", "pystray._win32")
           for x in ("--hidden-import", m)],
         "--paths", str(RADICE),
         str(RADICE / "main.py"),

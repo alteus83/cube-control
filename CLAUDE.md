@@ -19,7 +19,7 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC
 (la vecchia copia in `alteus83/alteus83` è stata cancellata).
 
 ## Versioni
-- Versione in `versione.py` (ora **1.2.0**), mostrata solo nel menu del tasto destro
+- Versione in `versione.py` (ora **1.3.0**), mostrata solo nel menu del tasto destro
   accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
 - A ogni rilascio: aumenta la versione, scrivi le novità in `NOVITA.md`, rifai l'exe,
   crea l'etichetta git `vX.Y.Z`.
@@ -68,6 +68,10 @@ del software ufficiale Elgato, non con il codice.
    `numero_monitor`), avvio automatico (salva `[avvio] automatico`), avvia ridotto a icona
    (salva `[avvio] ridotto_a_icona`), riduci a icona, Impostazioni..., apri temi, chiudi.
    `menu.scrivi_config` cambia una riga di config.toml tenendo i commenti.
+   Riduci a icona = `window.hide()` (sparisce dalla barra) + icona nell'area di notifica
+   (`vassoio.py`, pystray): clic = mostra, tasto destro = Mostra/Impostazioni/Chiudi.
+   Prova temi: Impostazioni → Temi, clic = `provaTema()` in app.js per 15 s (etichetta con
+   conto alla rovescia), poi torna al tema/schermata veri (`temaReale`).
    Finestra Impostazioni (`impostazioni.py` + `ui/impostazioni.*`): seconda finestra pywebview
    sul monitor più grande, schede Generale/Stream Deck/Giochi e FPS/Sensori e grafici/Temi.
    `CAMPI` elenca le chiavi gestite; salva solo i cambiati, applica subito quello che può,

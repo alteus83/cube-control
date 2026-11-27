@@ -109,8 +109,19 @@ def carica_tema(exe):
     Restituisce (tema, avvisi). 'tema' e' None se il gioco non ha un tema.
     'avvisi' e' una lista di frasi in italiano su cose da correggere nel file.
     """
+    return carica_tema_file(_trova_file(exe))
+
+
+def carica_tema_dal_nome(nome_file):
+    """Carica un tema dal nome del suo file (es. "fortnite.toml"): serve per provarlo."""
+    f = (CARTELLA / str(nome_file)).resolve()
+    if f.parent != CARTELLA.resolve() or not f.is_file():
+        return None, [f"tema {nome_file} non trovato"]
+    return carica_tema_file(f)
+
+
+def carica_tema_file(f):
     avvisi = []
-    f = _trova_file(exe)
     if f is None:
         return None, avvisi
     try:

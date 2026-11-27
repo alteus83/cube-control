@@ -48,6 +48,8 @@ class ApiMenu:
         self._monitor_attuale = 0
         self._pieno = False
         self._impostazioni = None               # ApiImpostazioni, collegata da main.py
+        self._vassoio = None                    # icona nell'area di notifica, collegata da main.py
+        self._nascosta = False
 
     def _collega(self, finestra, monitor_attuale, pieno):
         self._finestra = finestra
@@ -113,7 +115,16 @@ class ApiMenu:
         return "ok"
 
     def riduci_a_icona(self):
-        self._finestra.minimize()               # torna su cliccando l'icona nella barra delle applicazioni
+        """Nasconde la schermata: sparisce dalla barra delle applicazioni e resta l'icona vicino all'orologio."""
+        self._finestra.hide()
+        self._nascosta = True
+        print("Schermata ridotta a icona (area di notifica)")
+        return "ok"
+
+    def mostra(self):
+        """Fa ricomparire la schermata (clic sull'icona nell'area di notifica)."""
+        self._finestra.show()
+        self._nascosta = False
         return "ok"
 
     def imposta_ridotto(self, attivo):
@@ -130,6 +141,8 @@ class ApiMenu:
         print("Chiusura di Cube Control")
 
         def chiudi_tutto():
+            if self._vassoio is not None:
+                self._vassoio.ferma()
             if self._impostazioni is not None:
                 self._impostazioni._chiudi_finestra()
             self._finestra.destroy()
