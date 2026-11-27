@@ -1,0 +1,7 @@
+.venv/
+librerie/
+__pycache__/
+elenco_sensori.txt
+log.txt
+dist/
+build/

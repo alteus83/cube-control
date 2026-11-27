@@ -1,0 +1,9 @@
+# Crimson Desert. Il file del gioco potrebbe chiamarsi diversamente:
+# se non si attiva, guarda la finestra nera (o log.txt) e aggiungi il nome qui sotto.
+nome = "Crimson Desert"
+exe = ["crimsondesert.exe", "crimsondesert_dx12.exe", "crimsondesert-win64-shipping.exe"]
+
+[colori]
+principale = "#d6334a"
+sfondo = "#3a0c14"
+sfondo2 = "#08030a"

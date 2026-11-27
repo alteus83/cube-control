@@ -1,0 +1,228 @@
+"""
+Cube Control - programma principale.
+
+Apre una finestra a tutto schermo sul monitor piccolo (800x600) e ogni
+secondo ci mostra temperature, utilizzo e memorie del PC.
+
+Uso:
+    python main.py              avvio normale
+    python main.py --demo       dati finti (per provare la grafica)
+    python main.py --finestra   finestra normale sul monitor principale (per prove)
+    python main.py --sensori    salva in "elenco_sensori.txt" tutti i sensori trovati
+    python main.py --fps        prova la lettura degli FPS per 30 secondi
+"""
+import argparse
+import json
+import sys
+import time
+import tomllib
+from percorsi import BASE
+
+FILE_CONFIG = BASE / "config.toml"
+
+
+def carica_config():
+    with open(FILE_CONFIG, "rb") as f:
+        return tomllib.load(f)
+
+
+def scegli_schermo(webview, cfg):
+    """Trova il monitor piccolo. Restituisce None se non lo trova."""
+    schermi = list(webview.screens)
+    print("Monitor trovati:")
+    for i, s in enumerate(schermi, 1):
+        print(f"  {i}) {s.width}x{s.height} in posizione ({s.x}, {s.y}), scala {s.scale:.2f}")
+
+    numero = int(cfg["schermo"].get("numero_monitor", 0))
+    if numero > 0:
+        if numero <= len(schermi):
+            return schermi[numero - 1]
+        print(f"ATTENZIONE: il monitor numero {numero} non esiste, cerco in automatico.")
+
+    larghezza = int(cfg["schermo"]["larghezza"])
+    altezza = int(cfg["schermo"]["altezza"])
+    for s in schermi:
+        # confronto sia in pixel "logici" sia in pixel reali (se Windows ingrandisce)
+        if (s.width, s.height) == (larghezza, altezza) or \
+           (s.physical_width, s.physical_height) == (larghezza, altezza):
+            return s
+    if len(schermi) > 1:
+        # ripiego: il monitor con meno pixel
+        return min(schermi, key=lambda s: s.physical_width * s.physical_height)
+    return None
+
+
+def ciclo_aggiornamento(finestra, cfg, demo):
+    """Gira in sottofondo: legge i sensori e li manda alla schermata."""
+    from giochi import RilevatoreGioco
+    from sensori import LettoreSensori, SensoriDemo
+
+    lettore = SensoriDemo() if demo else LettoreSensori(cfg)
+    if not demo and lettore.errore:
+        print("ATTENZIONE - sensori avanzati non disponibili:", lettore.errore)
+        print("  Le temperature non verranno mostrate. Controlla di aver avviato")
+        print("  come amministratore e di aver installato PawnIO (vedi LEGGIMI.md).")
+
+    impostazioni = {"soglie": cfg.get("soglie", {}), "grafici": cfg.get("grafici", {})}
+    finestra.evaluate_js(f"impostazioni({json.dumps(impostazioni)})")
+
+    from temi import carica_tema
+
+    rilevatore = RilevatoreGioco(cfg)
+    ultimo_gioco = None
+    nome_tema = None            # nome mostrato se il tema ne ha uno suo
+    pausa = float(cfg.get("aggiornamento", {}).get("secondi", 1))
+    try:
+        while True:
+            dati = lettore.leggi()
+            dati["ora"] = time.strftime("%H:%M")
+            dati["gioco"] = rilevatore.aggiorna(dati.get("fps"))
+            if dati["gioco"]["nome"] != ultimo_gioco:
+                ultimo_gioco = dati["gioco"]["nome"]
+                if ultimo_gioco:
+                    exe = dati["gioco"]["exe"]
+                    print("Gioco riconosciuto:", ultimo_gioco, "-", exe)
+                    tema, avvisi = carica_tema(exe)
+                    for a in avvisi:
+                        print("  ATTENZIONE tema:", a)
+                    print("  Tema:", "trovato" if tema else f"nessuno (per averlo crea temi\\{exe.lower().removesuffix('.exe')}.toml)")
+                    nome_tema = tema["nome"] if tema else None
+                    try:
+                        finestra.evaluate_js(f"impostaTema({json.dumps(tema)})")
+                    except Exception:  # noqa: BLE001 - finestra chiusa
+                        break
+                else:
+                    print("Nessun gioco: schermata desktop")
+                    nome_tema = None
+            if nome_tema and dati["gioco"]["modo"] == "gioco":
+                dati["gioco"]["nome"] = nome_tema
+            try:
+                finestra.evaluate_js(f"aggiorna({json.dumps(dati)})")
+            except Exception:  # noqa: BLE001 - finestra chiusa
+                break
+            time.sleep(pausa)
+    finally:
+        if hasattr(lettore, "chiudi"):
+            lettore.chiudi()
+
+
+def salva_elenco_sensori():
+    from sensori import LettoreSensori
+    lettore = LettoreSensori(carica_config(), con_fps=False)
+    testo = lettore.elenco_completo()
+    lettore.chiudi()
+    dest = BASE / "elenco_sensori.txt"
+    dest.write_text(testo, encoding="utf-8")
+    print(testo)
+    print(f"\nSalvato in: {dest}")
+
+
+def prova_fps():
+    """Mostra per 30 secondi quali programmi disegnano e a quanti FPS."""
+    from fps import LettoreFPSCompleto
+    cfg = carica_config()
+    lettore = LettoreFPSCompleto(cfg.get("fps", {}))
+    print("Avvio la lettura degli FPS. Lancia un gioco e osserva (30 secondi)...")
+    for _ in range(30):
+        time.sleep(1)
+        r = lettore.leggi()
+        riga = f"FPS = {r['valore']}  gioco = {r['app']}  fonte = {r.get('fonte')}"
+        print(riga)
+        if lettore.pm is not None:
+            for x in lettore.pm.elenco():
+                print(f"      visto: {x['app']:<32} {x['fps']:>7} fps" + ("  (ignorato)" if x["ignorato"] else ""))
+    if lettore.errore:
+        print("Messaggio di PresentMon:", lettore.errore)
+    lettore.chiudi()
+
+
+def messaggi_su_file():
+    """Senza finestra nera (pythonw) non c'e' dove scrivere: i messaggi vanno in log.txt."""
+    if sys.stdout is None or sys.stderr is None:
+        log = open(BASE / "log.txt", "w", encoding="utf-8", buffering=1)
+        sys.stdout = sys.stderr = log
+        print("Cube Control avviato alle", time.strftime("%H:%M:%S"))
+
+
+_mutex = None
+
+
+def gia_in_esecuzione():
+    """True se un altro Cube Control e' gia' aperto (per esempio partito da solo con Windows)."""
+    global _mutex
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    _mutex = k32.CreateMutexW(None, False, "Global\\CubeControl")
+    return ctypes.get_last_error() == 183          # ERROR_ALREADY_EXISTS
+
+
+def main():
+    messaggi_su_file()
+    parser = argparse.ArgumentParser(description="Cube Control")
+    parser.add_argument("--demo", action="store_true", help="usa dati finti")
+    parser.add_argument("--finestra", action="store_true", help="finestra normale per prove")
+    parser.add_argument("--sensori", action="store_true", help="elenca tutti i sensori")
+    parser.add_argument("--fps", action="store_true", help="prova la lettura degli FPS")
+    args = parser.parse_args()
+
+    if args.fps:
+        prova_fps()
+        return
+
+    if args.sensori:
+        salva_elenco_sensori()
+        return
+
+    if not args.demo and not args.finestra and gia_in_esecuzione():
+        print("Cube Control e' gia' in esecuzione: non ne apro un secondo.")
+        return
+
+    import webview
+
+    cfg = carica_config()
+    if not args.demo and not args.finestra:
+        from avvio_automatico import sincronizza
+        sincronizza(cfg)
+    larghezza = int(cfg["schermo"]["larghezza"])
+    altezza = int(cfg["schermo"]["altezza"])
+    pagina = str(BASE / "ui" / "index.html")
+
+    from menu import ApiMenu
+    api = ApiMenu(cfg, demo=args.demo)          # azioni del menu del tasto destro
+
+    schermo = None if args.finestra else scegli_schermo(webview, cfg)
+    if schermo is None:
+        if not args.finestra:
+            print("Monitor piccolo non trovato: apro una finestra normale.")
+        finestra = webview.create_window(
+            "Cube Control", pagina, width=larghezza, height=altezza, js_api=api,
+            resizable=False, background_color="#07090d")
+        api._collega(finestra, 0, pieno=False)
+    else:
+        print(f"Uso il monitor {schermo.width}x{schermo.height} in ({schermo.x}, {schermo.y}).")
+        finestra = webview.create_window(
+            "Cube Control", pagina, screen=schermo, js_api=api,
+            width=schermo.width, height=schermo.height,
+            frameless=True, fullscreen=True, resizable=False, easy_drag=False,
+            on_top=bool(cfg["schermo"].get("sempre_in_primo_piano", False)),
+            background_color="#07090d")
+        numero = next((i for i, s in enumerate(webview.screens, 1)
+                       if (s.x, s.y, s.width, s.height) == (schermo.x, schermo.y, schermo.width, schermo.height)), 0)
+        api._collega(finestra, numero, pieno=True)
+
+    webview.start(ciclo_aggiornamento, (finestra, cfg, args.demo), debug=False)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
+    except Exception as e:  # noqa: BLE001
+        print("\nERRORE:", type(e).__name__, e)
+        if sys.stdin and sys.stdin.isatty():
+            input("Premi INVIO per chiudere...")
+        raise

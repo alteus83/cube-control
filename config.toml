@@ -1,0 +1,77 @@
+# ================================================================
+#  Cube Control - IMPOSTAZIONI
+#  Puoi modificare questo file con il Blocco note.
+#  Le righe che iniziano con # sono commenti e vengono ignorate.
+#  Dopo una modifica, chiudi e riapri il programma.
+# ================================================================
+
+[schermo]
+# Risoluzione del monitor piccolo: il programma lo cerca da solo.
+larghezza = 800
+altezza = 600
+
+# Se il programma sceglie il monitor sbagliato, scrivi qui il suo numero
+# (all'avvio la finestra nera elenca i monitor trovati: 1, 2, 3...).
+# 0 = scelta automatica
+numero_monitor = 0
+
+# true = la schermata resta sempre sopra le altre finestre
+sempre_in_primo_piano = false
+
+[avvio]
+# true = Cube Control parte da solo quando accendi il PC (con i permessi di
+# amministratore, senza chiederli ogni volta). false = non parte da solo.
+# La modifica vale dal prossimo avvio del programma.
+automatico = false
+
+[sensori]
+# Numero del sensore "Temperature #N" della scheda madre che corrisponde alla
+# temperatura VRM. Sulla tua Gigabyte Z790 i sensori non hanno nome: se il valore
+# "Vrm" non coincide con quello di AIDA64, prova un numero da 1 a 6.
+# 0 = non mostrare la VRM
+vrm_sensore = 5
+
+[fps]
+# Come leggere gli FPS:
+#   "auto"       = PresentMon (consigliato, non serve altro); se non c'e', usa RTSS
+#   "presentmon" = solo PresentMon
+#   "rtss"       = solo RTSS (RivaTuner, deve essere acceso)
+#   "nessuno"    = non leggere gli FPS
+metodo = "auto"
+
+# Se il programma sceglie il gioco sbagliato, scrivi qui il nome del suo file,
+# per esempio "eldenring.exe". Vuoto = scelta automatica.
+programma = ""
+
+# Altri programmi da ignorare (oltre a desktop, browser e launcher gia' esclusi).
+# Esempio: ignora = ["miaapp.exe", "altraapp.exe"]
+ignora = []
+
+[grafici]
+# Quanti secondi di storia mostrano i grafici
+secondi_storico = 120
+# Massimo del grafico FPS (si allarga da solo se superato)
+fps_massimo = 200
+
+[giochi]
+# Quanti secondi un programma deve disegnare di continuo per essere considerato un gioco
+secondi_per_entrare = 3
+# Quanti secondi senza disegnare prima di tornare alla schermata desktop
+secondi_per_uscire = 8
+
+[nomi_giochi]
+# Se il nome mostrato per un gioco non ti piace, scrivi qui il nome del suo file
+# e il nome da mostrare, una riga per gioco. Esempio (togli il # davanti):
+# "eldenring.exe" = "Elden Ring"
+
+[aggiornamento]
+# Ogni quanti secondi si aggiornano i dati
+secondi = 1
+
+[soglie]
+# Colore delle temperature (in gradi °C):
+#   sotto "calda" = verde, tra "calda" e "critica" = giallo, oltre "critica" = rosso
+cpu_calda = 70
+cpu_critica = 85
+gpu_calda = 70
+gpu_critica = 83
