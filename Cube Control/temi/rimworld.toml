@@ -1,8 +1,0 @@
-# RimWorld
-nome = "RimWorld"
-exe = ["rimworldwin64.exe", "rimworld.exe"]
-
-[colori]
-principale = "#d98a4a"
-sfondo = "#35200f"
-sfondo2 = "#0a0705"

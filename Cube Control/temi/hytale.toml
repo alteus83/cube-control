@@ -1,9 +1,0 @@
-# Hytale. Il nome del file potrebbe essere diverso: se non si attiva,
-# guarda log.txt e aggiungi il nome qui sotto.
-nome = "Hytale"
-exe = ["hytale.exe", "hytaleclient.exe", "hytale-client.exe"]
-
-[colori]
-principale = "#2fd0c4"
-sfondo = "#0a3038"
-sfondo2 = "#02080a"

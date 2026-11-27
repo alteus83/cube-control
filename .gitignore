@@ -5,3 +5,5 @@ elenco_sensori.txt
 log.txt
 dist/
 build/
+# programma installato (se si installa dentro questa cartella)
+Cube Control/

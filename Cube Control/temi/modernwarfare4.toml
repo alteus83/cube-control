@@ -1,9 +1,0 @@
-# Modern Warfare 4. I Call of Duty recenti si avviano quasi sempre con "cod.exe",
-# ma se il tuo si chiama diversamente aggiungilo alla lista qui sotto.
-nome = "Modern Warfare 4"
-exe = ["cod.exe", "modernwarfare4.exe", "mw4.exe"]
-
-[colori]
-principale = "#8dc040"
-sfondo = "#1d2a12"
-sfondo2 = "#050704"

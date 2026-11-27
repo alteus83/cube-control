@@ -1,8 +1,0 @@
-# Space Engineers 2
-nome = "Space Engineers 2"
-exe = ["spaceengineers2.exe", "se2.exe", "spaceengineers2-win64-shipping.exe"]
-
-[colori]
-principale = "#ff8c1a"
-sfondo = "#2e1a08"
-sfondo2 = "#08090c"
