@@ -19,10 +19,19 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC
 (la vecchia copia in `alteus83/alteus83` è stata cancellata).
 
 ## Versioni
-- Versione in `versione.py` (ora **1.3.0**), mostrata solo nel menu del tasto destro
+- Versione in `versione.py` (ora **1.4.0**), mostrata solo nel menu del tasto destro
   accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
-- A ogni rilascio: aumenta la versione, scrivi le novità in `NOVITA.md`, rifai l'exe,
-  crea l'etichetta git `vX.Y.Z`.
+- A ogni rilascio: aumenta la versione, scrivi le novità in `NOVITA.md` (sezione
+  `## X.Y.Z`, diventa il testo della Release), poi carica l'etichetta git `vX.Y.Z`.
+  GitHub Actions (`.github/workflows/rilascio.yml`) crea exe + installatore Inno Setup
+  (`installer/CubeControl.iss`) e li pubblica in Releases con il file `.sha256`.
+  Ogni push su `main` crea l'installatore solo come prova (artifact, niente pubblicazione).
+  Stato dei lavori: `https://api.github.com/repos/alteus83/cube-control/actions/runs`.
+- Installazione per l'utente: `CubeControl-Setup-X.Y.Z.exe` (Program Files, PawnIO via
+  winget, avvio con Windows con `CubeControl.exe --imposta-avvio si|no`).
+- Aggiornamenti (`aggiornamenti.py`): controlla l'ultima Release ogni 6 ore, verifica lo
+  SHA-256, avvia il Setup con `/SILENT ... /AGGIORNAMENTO` e si chiude; il Setup aspetta
+  il mutex `Local\CubeControl`, mantiene `config.toml` e temi, e riapre il programma.
 
 Sostituisce AIDA64 sul monitor piccolo da 5" (Windows lo vede come **800x600**,
 collegato sotto il monitor principale). Mostra i dati del PC e cambia schermata
@@ -68,8 +77,12 @@ del software ufficiale Elgato, non con il codice.
    `numero_monitor`), avvio automatico (salva `[avvio] automatico`), avvia ridotto a icona
    (salva `[avvio] ridotto_a_icona`), riduci a icona, Impostazioni..., apri temi, chiudi.
    `menu.scrivi_config` cambia una riga di config.toml tenendo i commenti.
-   Riduci a icona = `window.hide()` (sparisce dalla barra) + icona nell'area di notifica
-   (`vassoio.py`, pystray): clic = mostra, tasto destro = Mostra/Impostazioni/Chiudi.
+   Riduci a icona = la schermata RESTA visibile, sparisce solo il pulsante dalla barra
+   (stile WS_EX_TOOLWINDOW, `menu.fuori_dalla_barra`), + icona nell'area di notifica
+   (`vassoio.py`, pystray): clic = primo piano, tasto destro = Mostra/Impostazioni/Chiudi.
+   Barre (`coloreBarra` in app.js, `data-tipo-barra`): utilizzo mai giallo/rosso;
+   temperatura 20-100 °C con le soglie (CPU 80/92, GPU 78/87); RAM 85/95 %; VRAM 90/98 %.
+   Scheda Controllo nelle Impostazioni (si apre da sola al primo avvio, `benvenuto_visto`).
    Prova temi: Impostazioni → Temi, clic = `provaTema()` in app.js per 15 s (etichetta con
    conto alla rovescia), poi torna al tema/schermata veri (`temaReale`).
    Finestra Impostazioni (`impostazioni.py` + `ui/impostazioni.*`): seconda finestra pywebview
@@ -80,7 +93,7 @@ del software ufficiale Elgato, non con il codice.
    explorer.exe (permessi normali), legge i profili ProfilesV3 in sola lettura, mostra gli
    abbinamenti gioco/profilo e scrive in log il profilo del gioco riconosciuto. Non cambia
    i profili: Elgato non lo permette senza un plugin.
-   Da fare: aggiornamento automatico da GitHub.
+   Fatto anche l'aggiornamento automatico da GitHub (vedi "Versioni").
 5. Fatta: `GUIDA_STREAMDECK.md`. Si abbina solo dove esiste un profilo. Profili letti
    da `%APPDATA%\Elgato\StreamDeck\ProfilesV3`: Star Citizen (abbinato), MW4 (da abbinare),
    Windows (abbinato per errore a Discord.exe). Non modificare i file Elgato a mano.

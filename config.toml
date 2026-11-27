@@ -85,9 +85,12 @@ secondi_per_uscire = 8
 secondi = 1
 
 [soglie]
-# Colore delle temperature (in gradi °C):
-#   sotto "calda" = verde, tra "calda" e "critica" = giallo, oltre "critica" = rosso
-cpu_calda = 70
-cpu_critica = 85
-gpu_calda = 70
-gpu_critica = 83
+# Colore delle temperature (in gradi °C), per i numeri grandi e la barra "CPU Temp":
+#   sotto "calda" = colore normale, tra "calda" e "critica" = giallo, oltre "critica" = rosso
+# Valori pensati per i7-14700F (si limita da solo a 100°) e RTX 5070 (in gioco 60-75°).
+# Le barre di UTILIZZO non diventano mai rosse: un uso alto (GPU al 99% in gioco) e' normale.
+# RAM gialla dall'85% e rossa dal 95%; VRAM gialla dal 90% e rossa dal 98%.
+cpu_calda = 80
+cpu_critica = 92
+gpu_calda = 78
+gpu_critica = 87

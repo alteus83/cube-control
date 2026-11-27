@@ -46,14 +46,14 @@
         <div class="grafico"><canvas id="g-cpu-uso"></canvas></div>
       </div>
       <div class="sez">
-        <div class="riga-t"><label>CPU Temp</label><div class="barra"><i data-barra="cpu.temp"></i></div>
+        <div class="riga-t"><label>CPU Temp</label><div class="barra"><i data-barra="cpu.temp" data-tipo-barra="temp-cpu"></i></div>
           <span class="pct"><b data-v="cpu.temp">--</b>°C</span></div>
         <div class="grafico"><canvas id="g-cpu-temp"></canvas></div>
       </div>
       <div class="sez mem">
         <div class="riga-t solo"><label>Mem RAM</label>
           <span class="pct"><b data-v="ram.uso">--</b>%</span></div>
-        <div class="barra grossa"><i data-barra="ram.uso"></i><em>Usata</em><em class="dx">Libera</em></div>
+        <div class="barra grossa"><i data-barra="ram.uso" data-tipo-barra="ram"></i><em>Usata</em><em class="dx">Libera</em></div>
         <div class="gb"><span><b data-v="ram.usata" data-dec="1">--</b> GB</span><span><b data-v="ram.libera" data-dec="1">--</b> GB</span></div>
       </div>
     </section>
@@ -72,7 +72,7 @@
       <div class="sez mem">
         <div class="riga-t solo"><label>Mem VRAM</label>
           <span class="pct"><b data-v="gpu.vram_uso">--</b>%</span></div>
-        <div class="barra grossa"><i data-barra="gpu.vram_uso"></i><em>Usata</em><em class="dx">Libera</em></div>
+        <div class="barra grossa"><i data-barra="gpu.vram_uso" data-tipo-barra="vram"></i><em>Usata</em><em class="dx">Libera</em></div>
         <div class="gb"><span><b data-v="gpu.vram_usata" data-dec="1">--</b> GB</span><span><b data-v="gpu.vram_libera" data-dec="1">--</b> GB</span></div>
       </div>
     </section>
@@ -117,8 +117,8 @@
     </div>
 
     <div class="g-mem">
-      <div class="barra grossa cpu" data-parte="ram"><i data-barra="ram.uso"></i><em><span>RAM <b data-v="ram.usata" data-dec="1">--</b> / <span data-v="ram.totale" data-dec="1">--</span> GB</span></em></div>
-      <div class="barra grossa gpu" data-parte="vram"><i data-barra="gpu.vram_uso"></i><em><span>VRAM <b data-v="gpu.vram_usata" data-dec="1">--</b> / <span data-v="gpu.vram_totale" data-dec="1">--</span> GB</span></em></div>
+      <div class="barra grossa cpu" data-parte="ram"><i data-barra="ram.uso" data-tipo-barra="ram"></i><em><span>RAM <b data-v="ram.usata" data-dec="1">--</b> / <span data-v="ram.totale" data-dec="1">--</span> GB</span></em></div>
+      <div class="barra grossa gpu" data-parte="vram"><i data-barra="gpu.vram_uso" data-tipo-barra="vram"></i><em><span>VRAM <b data-v="gpu.vram_usata" data-dec="1">--</b> / <span data-v="gpu.vram_totale" data-dec="1">--</span> GB</span></em></div>
     </div>
   </div>
 

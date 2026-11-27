@@ -1,6 +1,6 @@
 // Cube Control - aggiorna la schermata con i dati che arrivano da Python.
 let impost = {
-  soglie: { cpu_calda: 70, cpu_critica: 85, gpu_calda: 70, gpu_critica: 83 },
+  soglie: { cpu_calda: 80, cpu_critica: 92, gpu_calda: 78, gpu_critica: 87 },
   grafici: { secondi_storico: 120, fps_massimo: 200 },
 };
 
@@ -91,10 +91,25 @@ function classeTemp(tipo, t) {
   return "";
 }
 
-function colorePercento(p) {
-  if (p >= 90) return "linear-gradient(#ff7a82, #b3202b)";
-  if (p >= 75) return "linear-gradient(#ffd23d, #b38600)";
-  return "";                                    // colore normale (blu/verde) dal CSS
+// Colore delle barre: ogni tipo di barra ha la sua regola (data-tipo-barra nell'HTML).
+const GIALLO = "linear-gradient(#ffd23d, #b38600)", ROSSO = "linear-gradient(#ff7a82, #b3202b)";
+const TEMP_MIN = 20, TEMP_MAX = 100;             // le barre di temperatura vanno da 20 a 100 gradi
+
+function larghezzaBarra(tipo, v) {
+  if (v == null) return 0;
+  if (tipo.startsWith("temp-")) return (v - TEMP_MIN) / (TEMP_MAX - TEMP_MIN) * 100;
+  return v;                                      // le altre sono gia' percentuali
+}
+
+function coloreBarra(tipo, v) {
+  if (v == null) return "";
+  if (tipo.startsWith("temp-")) {                // temperatura: soglie del componente (Impostazioni)
+    const c = classeTemp(tipo.slice(5), v);
+    return c === "rosso" ? ROSSO : c === "giallo" ? GIALLO : "";
+  }
+  if (tipo === "ram") return v >= 95 ? ROSSO : v >= 85 ? GIALLO : "";    // quasi piena: il PC rallenta
+  if (tipo === "vram") return v >= 98 ? ROSSO : v >= 90 ? GIALLO : "";   // i giochi la riempiono apposta
+  return "";   // utilizzo CPU/GPU: alto non e' un problema (in gioco la GPU al 99% e' giusta)
 }
 
 // ---- nomi brevi e logo
@@ -271,9 +286,9 @@ function aggiorna(dati) {
 
   document.querySelectorAll("[data-barra]").forEach(el => {
     const v = prendi(dati, el.dataset.barra);
-    const p = v == null ? 0 : Math.max(0, Math.min(100, v));
-    el.style.width = p + "%";
-    el.style.background = colorePercento(p);
+    const tipo = el.dataset.tipoBarra || "uso";
+    el.style.width = Math.max(0, Math.min(100, larghezzaBarra(tipo, v))) + "%";
+    el.style.background = coloreBarra(tipo, v);
   });
 
   const n = Math.max(2, impost.grafici.secondi_storico || 120);

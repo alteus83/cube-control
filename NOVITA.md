@@ -8,6 +8,10 @@ La versione in uso si legge nel menu (tasto destro sulla schermata).
 - **Aggiornamento automatico** da GitHub: avviso nel menu e un clic per aggiornare (impostazioni e temi restano).
 - **Installatore** CubeControl-Setup con procedura guidata (driver PawnIO, avvio con Windows, icona).
 - Nuova scheda **Controllo** nelle Impostazioni, aperta da sola al primo avvio.
+- **Barre più intelligenti:** l'utilizzo di CPU e GPU non diventa più rosso (in gioco la
+  GPU al 99% è normale); la barra della temperatura va da 20 a 100° e segue le soglie;
+  RAM gialla dall'85% e rossa dal 95%, VRAM gialla dal 90% e rossa dal 98%.
+- Soglie di temperatura più giuste: CPU calda 80° / critica 92°, GPU calda 78° / critica 87°.
 
 ## 1.3.0 - 27/11/2026
 - **Riduci a icona** ora nasconde Cube Control anche dalla barra delle applicazioni: resta

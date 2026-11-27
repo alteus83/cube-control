@@ -11,5 +11,6 @@ gioco cambia da solo schermata, con un tema diverso per ogni gioco.
 - `CubeControl.exe` senza finestra nera, avvio automatico con Windows.
 - Menu con il tasto destro sulla schermata.
 
+**Scarica:** l'installatore `CubeControl-Setup` è nella pagina [Releases](https://github.com/alteus83/cube-control/releases).
 **Installazione e uso:** vedi [LEGGIMI.md](LEGGIMI.md).
 **Novità di ogni versione:** vedi [NOVITA.md](NOVITA.md).
