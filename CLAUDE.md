@@ -19,7 +19,7 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC
 (la vecchia copia in `alteus83/alteus83` è stata cancellata).
 
 ## Versioni
-- Versione in `versione.py` (ora **1.0.0**), mostrata solo nel menu del tasto destro
+- Versione in `versione.py` (ora **1.1.0**), mostrata solo nel menu del tasto destro
   accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
 - A ogni rilascio: aumenta la versione, scrivi le novità in `NOVITA.md`, rifai l'exe,
   crea l'etichetta git `vX.Y.Z`.
@@ -65,7 +65,8 @@ del software ufficiale Elgato, non con il codice.
    Icona: `icona.ico` disegnata da `strumenti/crea_icona.py` (sensore con onde, bianco su blu).
    Menu col tasto destro (`menu.py` = js_api di pywebview, menu in `ui/`): schermata
    automatica/solo desktop/anteprima gioco (non salvata), sposta su monitor (salva
-   `numero_monitor`), avvio automatico (salva `[avvio] automatico`), apri impostazioni,
+   `numero_monitor`), avvio automatico (salva `[avvio] automatico`), avvia ridotto a icona
+   (salva `[avvio] ridotto_a_icona`), riduci a icona, apri impostazioni (sempre con notepad.exe),
    apri temi, chiudi. `menu.scrivi_config` cambia una riga di config.toml tenendo i commenti.
    Da fare: aggiornamento automatico da GitHub.
 5. Fatta: `GUIDA_STREAMDECK.md`. Si abbina solo dove esiste un profilo. Profili letti

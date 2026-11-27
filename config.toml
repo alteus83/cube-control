@@ -24,6 +24,10 @@ sempre_in_primo_piano = false
 # La modifica vale dal prossimo avvio del programma.
 automatico = false
 
+# true = all'avvio la schermata parte ridotta a icona (nella barra delle applicazioni).
+# Per farla ricomparire, clicca l'icona di Cube Control nella barra.
+ridotto_a_icona = false
+
 [sensori]
 # Numero del sensore "Temperature #N" della scheda madre che corrisponde alla
 # temperatura VRM. Sulla tua Gigabyte Z790 i sensori non hanno nome: se il valore

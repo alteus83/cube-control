@@ -65,6 +65,8 @@ def ciclo_aggiornamento(finestra, cfg, demo):
 
     impostazioni = {"soglie": cfg.get("soglie", {}), "grafici": cfg.get("grafici", {})}
     finestra.evaluate_js(f"impostazioni({json.dumps(impostazioni)})")
+    if not demo and cfg.get("avvio", {}).get("ridotto_a_icona", False):
+        finestra.minimize()                     # parte ridotto a icona: si riapre dalla barra
 
     from temi import carica_tema
 

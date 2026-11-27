@@ -39,9 +39,12 @@ per aggiornare il percorso.
 
 **Menu col tasto destro:** fai clic con il tasto destro sulla schermata piccola.
 Puoi scegliere la schermata (automatica, solo desktop, anteprima gioco), spostarla su
-un altro monitor, attivare o togliere l'avvio automatico, aprire le impostazioni o la
-cartella dei temi, e **chiudere Cube Control**. Monitor e avvio automatico vengono salvati
-in `config.toml`; la scelta della schermata vale finché non chiudi il programma.
+un altro monitor, attivare o togliere l'avvio automatico, farlo partire ridotto a icona,
+**ridurlo a icona** subito, aprire le impostazioni (con il Blocco note) o la cartella dei
+temi, e **chiudere Cube Control**. Per far ricomparire la schermata ridotta a icona,
+clicca l'icona di Cube Control nella barra delle applicazioni. Monitor, avvio automatico e
+avvio ridotto vengono salvati in `config.toml`; la scelta della schermata vale finché non
+chiudi il programma.
 
 ## Temi per ogni gioco (Fase 3)
 

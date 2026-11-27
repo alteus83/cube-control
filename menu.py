@@ -7,6 +7,7 @@ config.toml cambiando solo la riga interessata: i commenti restano.
 """
 import os
 import re
+import subprocess
 import threading
 
 from percorsi import BASE
@@ -66,6 +67,7 @@ class ApiMenu:
             "monitor": schermi,
             "monitor_attuale": self._monitor_attuale,
             "avvio_automatico": esiste(),
+            "ridotto_a_icona": bool(self._cfg.get("avvio", {}).get("ridotto_a_icona", False)),
             "demo": self._demo,
         }
 
@@ -101,8 +103,20 @@ class ApiMenu:
         return esiste()
 
     def apri_impostazioni(self):
-        os.startfile(str(FILE_CONFIG))          # si apre con il Blocco note (o il programma dei .toml)
+        # sempre con il Blocco note: cosi' Windows non chiede con quale app aprire i .toml
+        blocco_note = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "notepad.exe")
+        subprocess.Popen([blocco_note, str(FILE_CONFIG)])
         return "ok"
+
+    def riduci_a_icona(self):
+        self._finestra.minimize()               # torna su cliccando l'icona nella barra delle applicazioni
+        return "ok"
+
+    def imposta_ridotto(self, attivo):
+        attivo = bool(attivo)
+        scrivi_config("avvio", "ridotto_a_icona", "true" if attivo else "false")
+        self._cfg.setdefault("avvio", {})["ridotto_a_icona"] = attivo
+        return attivo
 
     def apri_temi(self):
         os.startfile(str(BASE / "temi"))
