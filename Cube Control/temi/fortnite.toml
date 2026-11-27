@@ -1,0 +1,8 @@
+# Fortnite
+nome = "Fortnite"
+exe = ["fortniteclient-win64-shipping.exe", "fortniteclient-win64-shipping_be.exe", "fortnitelauncher.exe"]
+
+[colori]
+principale = "#b06cff"
+sfondo = "#2a1060"
+sfondo2 = "#06031a"

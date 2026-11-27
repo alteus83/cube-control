@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Cube Control</title>
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<div id="schermo">
+
+  <div id="vista-desktop" class="vista">
+
+  <!-- ===== parte alta: CPU a sinistra, GPU a destra ===== -->
+  <header>
+    <div class="blocco cpu">
+      <div class="logo logo-cpu"><small id="cpu-marca">intel</small><b>CORE</b><i id="cpu-serie">i7</i></div>
+      <div class="info">
+        <div class="nome" id="cpu-nome">CPU</div>
+        <div class="dato"><label>Clock</label><span><b data-v="cpu.frequenza">--</b><u>MHz</u></span></div>
+        <div class="dato"><label>Core v</label><span><b data-v="cpu.vcore" data-dec="3">--</b><u>V</u></span></div>
+        <div class="dato"><label>Vrm</label><span><b data-v="cpu.vrm">--</b><u>°C</u></span></div>
+        <div class="dato"><label>Ram</label><span><b data-v="cpu.ram_temp">--</b><u>°C</u></span></div>
+      </div>
+      <div class="grande"><span data-v="cpu.temp" data-colore="cpu">--</span>°</div>
+    </div>
+
+    <div class="blocco gpu">
+      <div class="logo logo-gpu"><small>GEFORCE</small><b id="gpu-serie">RTX</b></div>
+      <div class="info">
+        <div class="nome" id="gpu-nome">GPU</div>
+        <div class="dato"><label>Clock</label><span><b data-v="gpu.frequenza">--</b><u>MHz</u></span></div>
+        <div class="dato"><label>Power</label><span><b data-v="gpu.potenza" data-dec="2">--</b><u>W</u></span></div>
+        <div class="dato vuoto"><label>&nbsp;</label></div>
+        <div class="dato"><label>Memory</label><span><b data-v="gpu.temp_memoria">--</b><u>°C</u></span></div>
+      </div>
+      <div class="grande"><span data-v="gpu.temp" data-colore="gpu">--</span>°</div>
+    </div>
+  </header>
+
+  <!-- ===== riquadri con i grafici ===== -->
+  <main>
+    <section class="pannello cpu">
+      <div class="sez">
+        <div class="riga-t"><label>CPU</label><div class="barra"><i data-barra="cpu.uso"></i></div>
+          <span class="pct"><b data-v="cpu.uso">--</b>%</span></div>
+        <div class="grafico"><canvas id="g-cpu-uso"></canvas></div>
+      </div>
+      <div class="sez">
+        <div class="riga-t"><label>CPU Temp</label><div class="barra"><i data-barra="cpu.temp" data-tipo-barra="temp-cpu"></i></div>
+          <span class="pct"><b data-v="cpu.temp">--</b>°C</span></div>
+        <div class="grafico"><canvas id="g-cpu-temp"></canvas></div>
+      </div>
+      <div class="sez mem">
+        <div class="riga-t solo"><label>Mem RAM</label>
+          <span class="pct"><b data-v="ram.uso">--</b>%</span></div>
+        <div class="barra grossa"><i data-barra="ram.uso" data-tipo-barra="ram"></i><em>Usata</em><em class="dx">Libera</em></div>
+        <div class="gb"><span><b data-v="ram.usata" data-dec="1">--</b> GB</span><span><b data-v="ram.libera" data-dec="1">--</b> GB</span></div>
+      </div>
+    </section>
+
+    <section class="pannello gpu">
+      <div class="sez">
+        <div class="riga-t"><label>GPU</label><div class="barra"><i data-barra="gpu.uso"></i></div>
+          <span class="pct"><b data-v="gpu.uso">--</b>%</span></div>
+        <div class="grafico"><canvas id="g-gpu-uso"></canvas></div>
+      </div>
+      <div class="sez">
+        <div class="riga-t solo"><label>FPS <small id="fps-app"></small></label>
+          <span class="pct"><b data-v="fps.valore">--</b> FPS</span></div>
+        <div class="grafico"><canvas id="g-fps"></canvas></div>
+      </div>
+      <div class="sez mem">
+        <div class="riga-t solo"><label>Mem VRAM</label>
+          <span class="pct"><b data-v="gpu.vram_uso">--</b>%</span></div>
+        <div class="barra grossa"><i data-barra="gpu.vram_uso" data-tipo-barra="vram"></i><em>Usata</em><em class="dx">Libera</em></div>
+        <div class="gb"><span><b data-v="gpu.vram_usata" data-dec="1">--</b> GB</span><span><b data-v="gpu.vram_libera" data-dec="1">--</b> GB</span></div>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <!-- ===== schermata GIOCO ===== -->
+  <div id="vista-gioco" class="vista">
+    <div id="g-sfondo"></div>
+    <div id="g-prova" hidden>PROVA TEMA</div>
+    <div class="g-testa">
+      <div class="g-nome" id="g-nome">GIOCO</div>
+      <div class="g-tempo" id="g-tempo" data-parte="tempo">00:00:00</div>
+    </div>
+
+    <div class="g-fps" data-parte="fps">
+      <div class="g-fps-num"><b data-v="fps.valore">--</b><small>FPS</small></div>
+      <div class="grafico" data-parte="fps_grafico"><canvas id="g-fps-grande"></canvas></div>
+    </div>
+
+    <div class="g-stat" data-parte="statistiche">
+      <span>MIN <b id="s-min">--</b></span>
+      <span>MEDIA <b id="s-med">--</b></span>
+      <span>MAX <b id="s-max">--</b></span>
+    </div>
+
+    <div class="g-schede">
+      <div class="g-scheda cpu" data-parte="cpu">
+        <div class="g-titolo"><h3>CPU</h3><div class="g-temp"><span data-v="cpu.temp" data-colore="cpu">--</span>°</div></div>
+        <div class="barra"><i data-barra="cpu.uso"></i></div>
+        <div class="g-riga"><label>Utilizzo</label><span><b data-v="cpu.uso">--</b> %</span></div>
+        <div class="g-riga"><label>Clock</label><span><b data-v="cpu.frequenza">--</b> MHz</span></div>
+        <div class="g-riga"><label>Potenza</label><span><b data-v="cpu.potenza">--</b> W</span></div>
+      </div>
+      <div class="g-scheda gpu" data-parte="gpu">
+        <div class="g-titolo"><h3>GPU</h3><div class="g-temp"><span data-v="gpu.temp" data-colore="gpu">--</span>°</div></div>
+        <div class="barra"><i data-barra="gpu.uso"></i></div>
+        <div class="g-riga"><label>Utilizzo</label><span><b data-v="gpu.uso">--</b> %</span></div>
+        <div class="g-riga"><label>Clock</label><span><b data-v="gpu.frequenza">--</b> MHz</span></div>
+        <div class="g-riga"><label>Potenza</label><span><b data-v="gpu.potenza" data-dec="1">--</b> W</span></div>
+      </div>
+    </div>
+
+    <div class="g-mem">
+      <div class="barra grossa cpu" data-parte="ram"><i data-barra="ram.uso" data-tipo-barra="ram"></i><em><span>RAM <b data-v="ram.usata" data-dec="1">--</b> / <span data-v="ram.totale" data-dec="1">--</span> GB</span></em></div>
+      <div class="barra grossa gpu" data-parte="vram"><i data-barra="gpu.vram_uso" data-tipo-barra="vram"></i><em><span>VRAM <b data-v="gpu.vram_usata" data-dec="1">--</b> / <span data-v="gpu.vram_totale" data-dec="1">--</span> GB</span></em></div>
+    </div>
+  </div>
+
+  <!-- ===== menu del tasto destro ===== -->
+  <div id="menu" hidden>
+    <div class="m-titolo">Cube Control</div>
+    <div class="m-gruppo">Schermata</div>
+    <div class="m-voce" data-schermata="auto">Automatica</div>
+    <div class="m-voce" data-schermata="desktop">Solo desktop</div>
+    <div class="m-voce" data-schermata="gioco">Anteprima gioco</div>
+    <div class="m-gruppo">Sposta su</div>
+    <div id="m-monitor"></div>
+    <div class="m-sep"></div>
+    <div class="m-voce" id="m-avvio">Avvio automatico con Windows</div>
+    <div class="m-voce" id="m-ridotto">Riduci a icona (niente barra)</div>
+    <div class="m-voce" id="m-impostazioni">Impostazioni...</div>
+    <div class="m-voce" id="m-temi">Apri cartella temi</div>
+    <div class="m-sep"></div>
+    <div class="m-voce verde" id="m-aggiorna" hidden>Aggiorna</div>
+    <div class="m-voce rossa" id="m-chiudi">Chiudi Cube Control</div>
+  </div>
+
+  <div id="avviso" hidden>Temperature non disponibili: avvia come amministratore e installa PawnIO</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

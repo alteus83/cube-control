@@ -1,0 +1,199 @@
+/* Cube Control - grafica in stile AIDA64. Si adatta all'altezza dello schermo (800x600, 800x480...) */
+:root {
+  --blu: #22a8f0;
+  --verde: #86c232;
+  --bianco: #ffffff;
+  --giallo: #ffd23d;
+  --rosso: #ff5560;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #040a38; color: var(--bianco);
+  font-family: "Segoe UI", "Arial", system-ui, sans-serif;
+  cursor: none; user-select: none;
+}
+#schermo { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+/* due "viste" sovrapposte: desktop e gioco. Cambia quella visibile con una dissolvenza */
+.vista {
+  position: absolute; inset: 0; padding: 8px 12px 10px;
+  transition: opacity .5s ease, visibility .5s;
+}
+#vista-desktop {
+  display: grid; grid-template-rows: 112px 1fr; gap: 8px;
+  background:
+    radial-gradient(ellipse 70% 60% at 85% 15%, rgba(40, 90, 255, .35), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 10% 90%, rgba(20, 60, 200, .30), transparent 70%),
+    linear-gradient(160deg, #0b1f8f 0%, #08166b 45%, #040b3c 100%);
+}
+#vista-gioco { opacity: 0; visibility: hidden; }
+body.gioco #vista-desktop { opacity: 0; visibility: hidden; }
+body.gioco #vista-gioco { opacity: 1; visibility: visible; }
+
+/* ---------- parte alta ---------- */
+header { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.blocco { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.blocco.cpu { --c: var(--blu); }
+.blocco.gpu { --c: var(--verde); }
+
+.logo {
+  flex: none; width: 76px; height: 76px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; border-radius: 4px; text-align: center;
+}
+.logo small { font-size: 13px; line-height: 14px; }
+.logo b { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: 1px; }
+.logo-cpu { background: linear-gradient(#0f74dc, #08489e); border: 2px solid #62bbff; }
+.logo-cpu small { font-style: italic; font-weight: 600; text-transform: lowercase; }
+.logo-cpu i {
+  font-style: normal; font-size: 13px; font-weight: 700; margin-top: 3px;
+  border: 2px solid #fff; border-radius: 3px; padding: 0 8px; line-height: 16px;
+}
+.logo-gpu { background: #0a0a0a; border: 2px solid #76b900; }
+.logo-gpu small { font-size: 10px; letter-spacing: 1px; color: #76b900; font-weight: 700; }
+.logo-gpu b { font-size: 30px; line-height: 32px; letter-spacing: 0; }
+
+.info { flex: 1; min-width: 0; }
+.nome { font-size: 26px; line-height: 28px; font-weight: 800; white-space: nowrap; overflow: hidden; }
+.dato { display: flex; justify-content: space-between; font-size: 18px; line-height: 20px; font-weight: 700; }
+.dato label { color: var(--c); }
+.dato b { font-weight: 500; }
+.dato u { text-decoration: none; color: var(--c); margin-left: 3px; }
+
+.grande { flex: none; font-size: 78px; line-height: 1; font-weight: 400; min-width: 100px; text-align: right; }
+
+/* ---------- riquadri ---------- */
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 0; }
+.pannello {
+  border: 2px solid #fff; border-radius: 3px; padding: 3px 5px 3px;
+  display: grid; grid-template-rows: 1fr 1fr 1fr; min-height: 0;
+}
+.pannello.cpu { --c: var(--blu); --fondo: linear-gradient(#35bbff, #0a6cb4); }
+.pannello.gpu { --c: var(--verde); --fondo: linear-gradient(#a6d83a, #55820f); }
+
+.sez { display: flex; flex-direction: column; min-height: 0; }
+.riga-t { display: grid; grid-template-columns: 150px 1fr 88px; align-items: center; height: 34px; gap: 6px; }
+.riga-t.solo { grid-template-columns: 1fr auto; }
+.riga-t label { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.riga-t label small { font-size: 15px; font-weight: 500; opacity: .75; margin-left: 4px; display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.pct { font-size: 26px; text-align: right; font-weight: 500; }
+.pct b { font-weight: 500; }
+
+.barra {
+  height: 24px; background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .35);
+  position: relative; overflow: hidden;
+}
+.barra i {
+  display: block; height: 100%; width: 0; background: var(--fondo);
+  transition: width .6s ease;
+}
+.barra.grossa { height: 34px; margin-top: 2px; }
+.barra em {
+  position: absolute; top: 0; bottom: 0; display: flex; align-items: center;
+  font-style: normal; font-size: 21px; font-weight: 500; left: 7px;
+}
+.barra em.dx { left: auto; right: 7px; }
+
+.grafico { flex: 1; position: relative; min-height: 0; margin-top: 2px; }
+.grafico canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.gb { display: flex; justify-content: space-between; padding: 0 6px; font-size: 28px; margin-top: 2px; }
+.gb b { font-weight: 500; }
+
+.giallo { color: var(--giallo); } .rosso { color: var(--rosso); }
+
+/* ---------- menu del tasto destro ---------- */
+body.mouse, body.mouse * { cursor: default; }      /* il puntatore si vede solo quando muovi il mouse */
+#menu {
+  position: absolute; z-index: 20; min-width: 290px; padding: 6px 0;
+  background: rgba(10, 16, 40, .97); border: 1px solid rgba(255,255,255,.35); border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.6); font-size: 18px; color: #fff;
+}
+#menu[hidden] { display: none; }
+.m-titolo { padding: 4px 16px 8px; font-weight: 800; letter-spacing: 1px; color: #7fc8ff;
+  border-bottom: 1px solid rgba(255,255,255,.15); margin-bottom: 4px; }
+.m-titolo small { float: right; margin-left: 18px; font-weight: 500; letter-spacing: 0; opacity: .6; color: #fff; }
+.m-gruppo { padding: 6px 16px 2px; font-size: 13px; text-transform: uppercase; letter-spacing: 2px; opacity: .55; }
+.m-voce { padding: 6px 16px 6px 40px; position: relative; white-space: nowrap; }
+.m-voce:hover { background: rgba(45, 180, 255, .28); }
+.m-voce.scelta::before { content: "✓"; position: absolute; left: 15px; color: #7fc8ff; font-weight: 800; }
+.m-voce.rossa { color: #ff8a92; }
+.m-voce.verde { color: #a6e86a; font-weight: 700; }
+.m-voce[hidden] { display: none; }
+.m-voce.attesa { opacity: .5; pointer-events: none; }
+.m-sep { height: 1px; background: rgba(255,255,255,.15); margin: 5px 0; }
+
+#avviso {
+  position: absolute; left: 12px; right: 12px; top: 124px; z-index: 5;
+  background: rgba(58, 14, 24, .92); color: #ffd0d5; border: 1px solid var(--rosso);
+  border-radius: 6px; padding: 5px 10px; font-size: 13px; text-align: center;
+}
+
+/* ---------- schermata GIOCO ---------- */
+:root { --h: 210; }
+/* Colori della schermata gioco. Un tema puo' cambiare --acc, --bg1, --bg2 e --testo
+   (li imposta app.js); tutto il resto si ricava da questi. */
+#vista-gioco {
+  --acc: hsl(var(--h) 90% 58%);
+  --bg1: color-mix(in srgb, var(--acc) 22%, #04050c);
+  --bg2: #04050c;
+  --testo: #ffffff;
+  --acc-scuro: color-mix(in srgb, var(--acc) 62%, black);
+  --luce1: color-mix(in srgb, var(--bg1) 70%, var(--acc));
+  --luce2: color-mix(in srgb, var(--acc) 35%, transparent);
+  display: flex; flex-direction: column; gap: 8px; color: var(--testo);
+  background:
+    radial-gradient(ellipse 80% 55% at 15% 0%, var(--luce1), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 95% 100%, var(--luce2), transparent 70%),
+    linear-gradient(165deg, var(--bg1) 0%, var(--bg2) 100%);
+}
+/* immagine di sfondo del tema: sta dietro a tutto e viene scurita */
+#g-sfondo {
+  position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .5s ease;
+  background-size: cover; background-position: center;
+}
+#g-sfondo.attivo { opacity: 1; }
+#vista-gioco > *:not(#g-sfondo) { position: relative; z-index: 1; }
+.nascosto { display: none !important; }
+/* etichetta mentre si prova un tema dalle Impostazioni */
+#vista-gioco > #g-prova {
+  position: absolute; z-index: 3; right: 24px; top: 70px;
+  background: rgba(0,0,0,.78); color: #fff; border: 2px solid var(--acc); border-radius: 20px;
+  padding: 4px 16px; font-size: 16px; font-weight: 700; letter-spacing: 2px;
+}
+#vista-gioco > #g-prova[hidden] { display: none; }
+.g-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-bottom: 2px solid var(--acc); padding: 0 4px 2px; flex: none; height: 54px; }
+.g-nome { font-size: 38px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; text-transform: uppercase; }
+.g-tempo { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--acc); flex: none; }
+
+.g-fps { display: grid; grid-template-columns: 215px 1fr; gap: 10px; min-height: 0; flex: 1.5 1 0;
+  border: 2px solid rgba(255,255,255,.85); border-radius: 3px; padding: 4px 8px; }
+.g-fps.senza-grafico { grid-template-columns: 1fr; }
+.g-fps.senza-grafico .g-fps-num { align-items: center; }
+.g-fps-num { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.g-fps-num b { font-size: 104px; line-height: .95; font-weight: 800; font-variant-numeric: tabular-nums; }
+.g-fps-num small { font-size: 26px; font-weight: 700; color: var(--acc); letter-spacing: 3px; }
+
+.g-stat { display: flex; justify-content: space-around; align-items: center; font-size: 17px; letter-spacing: 2px;
+  flex: none; height: 26px; opacity: .85; }
+.g-stat b { font-size: 22px; margin-left: 6px; font-variant-numeric: tabular-nums; }
+
+.g-schede { display: flex; gap: 10px; min-height: 0; flex: 1.25 1 0; }
+.g-scheda { --fondo: linear-gradient(var(--acc), var(--acc-scuro)); flex: 1; min-width: 0;
+  border: 2px solid rgba(255,255,255,.85); border-radius: 3px; padding: 4px 10px; display: flex;
+  flex-direction: column; justify-content: space-between; min-height: 0; }
+.g-titolo { display: flex; justify-content: space-between; align-items: center; }
+.g-titolo h3 { font-size: 26px; font-weight: 800; letter-spacing: 2px; color: var(--acc); }
+.g-temp { font-size: 54px; line-height: 1; font-weight: 500; }
+.g-riga { display: flex; justify-content: space-between; font-size: 17px; line-height: 20px; }
+.g-riga label { color: rgba(255,255,255,.7); }
+.g-riga b { font-weight: 600; }
+.g-scheda .barra { height: 16px; }
+
+.g-mem { display: flex; gap: 10px; flex: none; height: 52px; }
+.g-mem .barra { flex: 1; min-width: 0; }
+#vista-gioco .barra { --fondo: linear-gradient(var(--acc), var(--acc-scuro)); }
+#vista-gioco .barra.grossa { height: 100%; margin: 0; }
+#vista-gioco .barra em { font-size: 19px; font-weight: 600; }

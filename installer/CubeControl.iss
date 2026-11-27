@@ -74,9 +74,11 @@ Filename: "winget.exe"; Parameters: "install --id namazso.PawnIO -e --silent --a
 Filename: "{app}\CubeControl.exe"; Parameters: "--imposta-avvio si"; StatusMsg: "Attivo l'avvio con Windows..."; Flags: runhidden waituntilterminated; Tasks: avvio; Check: not IsAggiornamento
 Filename: "{app}\CubeControl.exe"; Parameters: "--imposta-avvio no"; Flags: runhidden waituntilterminated; Tasks: not avvio; Check: not IsAggiornamento
 ; prima installazione: casella "Avvia Cube Control" nell'ultima pagina
-Filename: "{app}\CubeControl.exe"; Description: "Avvia Cube Control"; Flags: postinstall nowait skipifsilent
+; runascurrentuser: Cube Control chiede l'amministratore, quindi va avviato con i permessi dell'installatore
+; (senza, Windows da' l'errore 740)
+Filename: "{app}\CubeControl.exe"; Description: "Avvia Cube Control"; Flags: postinstall nowait skipifsilent runascurrentuser
 ; aggiornamento automatico (silenzioso): lo riapro da solo
-Filename: "{app}\CubeControl.exe"; Flags: nowait; Check: IsAggiornamento
+Filename: "{app}\CubeControl.exe"; Flags: nowait runascurrentuser; Check: IsAggiornamento
 
 [UninstallRun]
 Filename: "taskkill.exe"; Parameters: "/F /IM CubeControl.exe"; Flags: runhidden; RunOnceId: "ChiudiCubeControl"

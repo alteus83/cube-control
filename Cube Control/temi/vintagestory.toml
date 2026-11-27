@@ -1,0 +1,7 @@
+# Vintage Story (Vintagestory.exe)
+nome = "Vintage Story"
+
+[colori]
+principale = "#c9a05a"
+sfondo = "#33240f"
+sfondo2 = "#0a0805"

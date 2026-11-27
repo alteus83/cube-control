@@ -2,6 +2,10 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.4.1 - 28/11/2026
+- Installatore: alla fine dell'installazione Cube Control si apre correttamente (prima compariva l'errore 740 "necessaria l'esecuzione con privilegi elevati").
+  Vale anche per la riapertura automatica dopo un aggiornamento.
+
 ## 1.4.0 - 28/11/2026
 - **Riduci a icona** corretto: la schermata resta sul monitor piccolo, sparisce solo il pulsante dalla barra delle applicazioni (resta l'icona vicino all'orologio).
 - Il launcher di Star Citizen e altri launcher non vengono più scambiati per giochi.

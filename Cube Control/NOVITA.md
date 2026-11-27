@@ -1,0 +1,48 @@
+# Novità di Cube Control
+
+La versione in uso si legge nel menu (tasto destro sulla schermata).
+
+## 1.4.0 - 28/11/2026
+- **Riduci a icona** corretto: la schermata resta sul monitor piccolo, sparisce solo il pulsante dalla barra delle applicazioni (resta l'icona vicino all'orologio).
+- Il launcher di Star Citizen e altri launcher non vengono più scambiati per giochi.
+- **Aggiornamento automatico** da GitHub: avviso nel menu e un clic per aggiornare (impostazioni e temi restano).
+- **Installatore** CubeControl-Setup con procedura guidata (driver PawnIO, avvio con Windows, icona).
+- Nuova scheda **Controllo** nelle Impostazioni, aperta da sola al primo avvio.
+- **Barre più intelligenti:** l'utilizzo di CPU e GPU non diventa più rosso (in gioco la
+  GPU al 99% è normale); la barra della temperatura va da 20 a 100° e segue le soglie;
+  RAM gialla dall'85% e rossa dal 95%, VRAM gialla dal 90% e rossa dal 98%.
+- Soglie di temperatura più giuste: CPU calda 80° / critica 92°, GPU calda 78° / critica 87°.
+
+## 1.3.0 - 27/11/2026
+- **Riduci a icona** ora nasconde Cube Control anche dalla barra delle applicazioni: resta
+  solo l'icona vicino all'orologio. Clic sull'icona = la schermata ricompare; tasto destro
+  sull'icona = Mostra schermata, Impostazioni..., Chiudi Cube Control.
+- Vale anche per "Avvia ridotto a icona".
+- Impostazioni → Temi: **clic su un tema = prova di 15 secondi** sulla schermata piccola,
+  con il conto alla rovescia; poi torna da sola alla schermata vera. Il pulsante
+  **Modifica** apre il file del tema.
+
+## 1.2.0 - 27/11/2026
+- Nuova finestra **Impostazioni** (tasto destro → Impostazioni...), sul monitor grande:
+  schede Generale, Stream Deck, Giochi e FPS, Sensori e grafici, Temi. Pulsante Salva,
+  e "Riavvia ora" quando una modifica ha bisogno del riavvio.
+- **Lavoro in coppia con lo Stream Deck**: avvia il software Elgato se non è aperto,
+  mostra quali giochi hanno un profilo e quali profili non sono abbinati, e in `log.txt`
+  scrive il profilo del gioco riconosciuto.
+- La velocità di aggiornamento dei dati si cambia senza riavviare.
+
+## 1.1.0 - 27/11/2026
+- Menu: nuova voce **Riduci a icona** (si riapre dalla barra delle applicazioni).
+- Menu: nuova opzione **Avvia ridotto a icona** (salvata in `config.toml`, `[avvio] ridotto_a_icona`).
+- "Apri impostazioni" apre sempre il Blocco note: Windows non chiede più con quale app aprire.
+
+## 1.0.0 - 27/11/2026
+Prima versione con il nome Cube Control (prima "GameDeck Display").
+- Schermata desktop in stile AIDA64, con caratteri più grandi.
+- Riconoscimento automatico del gioco e schermata gioco.
+- Temi per ogni gioco nella cartella `temi` (colori, immagine di sfondo, dati da mostrare).
+- Temi pronti per Crimson Desert, Star Citizen, Space Engineers 2, Fortnite,
+  Vintage Story, Modern Warfare 4, RimWorld, Hytale.
+- Eseguibile `CubeControl.exe` con icona, senza finestra nera.
+- Menu con il tasto destro: schermata, monitor, avvio automatico, impostazioni, chiusura.
+- Avvio automatico con Windows.
