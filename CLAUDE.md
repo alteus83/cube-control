@@ -19,7 +19,7 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC
 (la vecchia copia in `alteus83/alteus83` è stata cancellata).
 
 ## Versioni
-- Versione in `versione.py` (ora **1.4.1**), mostrata solo nel menu del tasto destro
+- Versione in `versione.py` (ora **1.4.2**), mostrata solo nel menu del tasto destro
   accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
 - A ogni rilascio: aumenta la versione, scrivi le novità in `NOVITA.md` (sezione
   `## X.Y.Z`, diventa il testo della Release), poi carica l'etichetta git `vX.Y.Z`.

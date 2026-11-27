@@ -99,6 +99,17 @@ begin
   Result := Pos('/AGGIORNAMENTO', UpperCase(GetCmdTail)) > 0;
 end;
 
+{ prima di installare chiudo ogni Cube Control aperto, anche copie vecchie in altre
+  cartelle: altrimenti quella vecchia resta in esecuzione e la nuova non parte }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Codice: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM CubeControl.exe', '', SW_HIDE, ewWaitUntilTerminated, Codice);
+  Sleep(800);
+  Result := '';
+end;
+
 function InitializeSetup: Boolean;
 var
   i: Integer;

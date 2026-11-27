@@ -2,6 +2,12 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.4.2 - 28/11/2026
+- L'installatore chiude ogni Cube Control aperto (anche copie vecchie in altre cartelle) prima di installare: prima la copia vecchia restava aperta e quella nuova si chiudeva subito, come se crashasse.
+- Se apri Cube Control quando è già aperto compare un messaggio, invece di chiudersi senza dire niente.
+- Il log non viene più cancellato da una seconda copia che parte.
+- Claude, VS Code, Teams, WhatsApp, Telegram e simili non vengono più scambiati per giochi.
+
 ## 1.4.1 - 28/11/2026
 - Installatore: alla fine dell'installazione Cube Control si apre correttamente (prima compariva l'errore 740 "necessaria l'esecuzione con privilegi elevati").
   Vale anche per la riapertura automatica dopo un aggiornamento.

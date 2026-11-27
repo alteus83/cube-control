@@ -45,6 +45,9 @@ IGNORA_DI_BASE = {
     "ubisoftconnect.exe", "upc.exe", "xboxpcapp.exe", "gamingservices.exe",
     "riotclientux.exe", "riotclientservices.exe", "rockstarlauncher.exe", "launcher.exe",
     "playnite.desktopapp.exe", "playnite.fullscreenapp.exe", "heroicgameslauncher.exe",
+    # programmi normali che disegnano come un gioco (fatti con Electron e simili)
+    "claude.exe", "code.exe", "ms-teams.exe", "teams.exe", "whatsapp.exe", "telegram.exe",
+    "slack.exe", "notion.exe", "obsidian.exe", "elgato stream deck.exe",
 }
 
 

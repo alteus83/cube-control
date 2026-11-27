@@ -13,6 +13,7 @@ Uso:
 """
 import argparse
 import json
+import os
 import sys
 import threading
 import time
@@ -164,7 +165,12 @@ def prova_fps():
 def messaggi_su_file():
     """Senza finestra nera (pythonw) non c'e' dove scrivere: i messaggi vanno in log.txt."""
     if sys.stdout is None or sys.stderr is None:
-        log = open(BASE / "log.txt", "w", encoding="utf-8", buffering=1)
+        file_log = BASE / "log.txt"
+        # si aggiunge in fondo (cosi' una seconda copia non cancella il log di quella aperta);
+        # oltre 1 MB si ricomincia da capo
+        modo = "w" if file_log.exists() and file_log.stat().st_size > 1_000_000 else "a"
+        log = open(file_log, modo, encoding="utf-8", buffering=1)
+        log.write("\n")
         sys.stdout = sys.stderr = log
         from versione import NOME, VERSIONE
         print(f"{NOME} {VERSIONE} avviato alle", time.strftime("%H:%M:%S"))
@@ -188,7 +194,8 @@ def gia_in_esecuzione(attesa=0):
     fine = time.monotonic() + attesa
     while True:
         # "Local\": vale per la sessione dell'utente, con o senza permessi di amministratore
-        _mutex = k32.CreateMutexW(None, False, "Local\\CubeControl")
+        # (CUBECONTROL_ISTANZA serve solo per le prove: una copia di prova accanto a quella vera)
+        _mutex = k32.CreateMutexW(None, False, "Local\\" + os.environ.get("CUBECONTROL_ISTANZA", "CubeControl"))
         if ctypes.get_last_error() != 183:             # ERROR_ALREADY_EXISTS
             return False
         k32.CloseHandle(_mutex)
@@ -229,6 +236,14 @@ def main():
 
     if not args.demo and not args.finestra and gia_in_esecuzione(attesa=20 if args.riavvio else 0):
         print("Cube Control e' gia' in esecuzione: non ne apro un secondo.")
+        if not args.riavvio and sys.platform == "win32":
+            import ctypes
+            # MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST
+            ctypes.windll.user32.MessageBoxW(
+                None, "Cube Control è già aperto.\n\nLo trovi sul monitor piccolo e con la sua icona vicino "
+                "all'orologio (se non la vedi, è sotto la freccina ^).\n\nSe pensi che sia una versione vecchia: "
+                "Gestione attività (Ctrl+Maiusc+Esc) → CubeControl → Termina attività, poi riaprilo.",
+                "Cube Control", 0x40 | 0x10000 | 0x40000)
         return
 
     import webview
