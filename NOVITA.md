@@ -2,6 +2,13 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.4.0 - 28/11/2026
+- **Riduci a icona** corretto: la schermata resta sul monitor piccolo, sparisce solo il pulsante dalla barra delle applicazioni (resta l'icona vicino all'orologio).
+- Il launcher di Star Citizen e altri launcher non vengono più scambiati per giochi.
+- **Aggiornamento automatico** da GitHub: avviso nel menu e un clic per aggiornare (impostazioni e temi restano).
+- **Installatore** CubeControl-Setup con procedura guidata (driver PawnIO, avvio con Windows, icona).
+- Nuova scheda **Controllo** nelle Impostazioni, aperta da sola al primo avvio.
+
 ## 1.3.0 - 27/11/2026
 - **Riduci a icona** ora nasconde Cube Control anche dalla barra delle applicazioni: resta
   solo l'icona vicino all'orologio. Clic sull'icona = la schermata ricompare; tasto destro

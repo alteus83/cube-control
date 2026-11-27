@@ -118,6 +118,8 @@ body.mouse, body.mouse * { cursor: default; }      /* il puntatore si vede solo 
 .m-voce:hover { background: rgba(45, 180, 255, .28); }
 .m-voce.scelta::before { content: "✓"; position: absolute; left: 15px; color: #7fc8ff; font-weight: 800; }
 .m-voce.rossa { color: #ff8a92; }
+.m-voce.verde { color: #a6e86a; font-weight: 700; }
+.m-voce[hidden] { display: none; }
 .m-voce.attesa { opacity: .5; pointer-events: none; }
 .m-sep { height: 1px; background: rgba(255,255,255,.15); margin: 5px 0; }
 

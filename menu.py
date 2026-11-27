@@ -49,7 +49,9 @@ class ApiMenu:
         self._pieno = False
         self._impostazioni = None               # ApiImpostazioni, collegata da main.py
         self._vassoio = None                    # icona nell'area di notifica, collegata da main.py
-        self._nascosta = False
+        self._fuori_barra = False
+        self._aggiornamenti = None              # controllo versioni su GitHub, collegato da main.py
+        self._sensori_ok = None                 # True/False appena arrivano i primi dati (per il Controllo)
 
     def _collega(self, finestra, monitor_attuale, pieno):
         self._finestra = finestra
@@ -71,8 +73,14 @@ class ApiMenu:
             "monitor_attuale": self._monitor_attuale,
             "avvio_automatico": esiste(),
             "ridotto_a_icona": bool(self._cfg.get("avvio", {}).get("ridotto_a_icona", False)),
+            "aggiornamento": dict(self._aggiornamenti.stato) if self._aggiornamenti else None,
             "demo": self._demo,
         }
+
+    def installa_aggiornamento(self):
+        if self._aggiornamenti is None:
+            return "Aggiornamenti non disponibili"
+        return self._aggiornamenti.installa(self.chiudi)
 
     # ---------- azioni
     def sposta_monitor(self, numero):
@@ -114,23 +122,57 @@ class ApiMenu:
             subprocess.Popen([blocco_note, str(FILE_CONFIG)])
         return "ok"
 
-    def riduci_a_icona(self):
-        """Nasconde la schermata: sparisce dalla barra delle applicazioni e resta l'icona vicino all'orologio."""
-        self._finestra.hide()
-        self._nascosta = True
-        print("Schermata ridotta a icona (area di notifica)")
-        return "ok"
+    def _handle(self):
+        """Il "numero" Windows della finestra della schermata."""
+        try:
+            return int(self._finestra.native.Handle.ToInt64())
+        except Exception:  # noqa: BLE001
+            import ctypes
+            return ctypes.windll.user32.FindWindowW(None, "Cube Control") or None
+
+    def fuori_dalla_barra(self, attivo):
+        """
+        "Ridotto a icona": la schermata RESTA sul monitor piccolo, ma sparisce il suo
+        pulsante dalla barra delle applicazioni (resta l'icona vicino all'orologio).
+        Si fa trasformando la finestra in "finestra strumento", che Windows non mette nella barra.
+        """
+        import ctypes
+        u = ctypes.windll.user32
+        h = self._handle()
+        if not h:
+            return False
+        GWL_EXSTYLE, WS_EX_TOOLWINDOW, WS_EX_APPWINDOW = -20, 0x80, 0x40000
+        u.GetWindowLongPtrW.restype = ctypes.c_ssize_t
+        u.GetWindowLongPtrW.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        u.SetWindowLongPtrW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_ssize_t]
+        stile = u.GetWindowLongPtrW(h, GWL_EXSTYLE)
+        nuovo = (stile | WS_EX_TOOLWINDOW) & ~WS_EX_APPWINDOW if attivo else (stile & ~WS_EX_TOOLWINDOW) | WS_EX_APPWINDOW
+        if nuovo != stile:
+            # la barra si aggiorna solo se la finestra viene nascosta e rimostrata (un attimo)
+            u.ShowWindow(h, 0)                   # SW_HIDE
+            u.SetWindowLongPtrW(h, GWL_EXSTYLE, nuovo)
+            u.ShowWindow(h, 4)                   # SW_SHOWNOACTIVATE
+        self._fuori_barra = bool(attivo)
+        print("Pulsante nella barra delle applicazioni:", "nascosto (icona vicino all'orologio)" if attivo else "visibile")
+        return True
 
     def mostra(self):
-        """Fa ricomparire la schermata (clic sull'icona nell'area di notifica)."""
-        self._finestra.show()
-        self._nascosta = False
+        """Clic sull'icona vicino all'orologio: porta la schermata in primo piano."""
+        import ctypes
+        h = self._handle()
+        if h:
+            if ctypes.windll.user32.IsIconic(h):
+                ctypes.windll.user32.ShowWindow(h, 9)          # SW_RESTORE
+            ctypes.windll.user32.ShowWindow(h, 4)              # SW_SHOWNOACTIVATE
+            ctypes.windll.user32.SetForegroundWindow(h)
         return "ok"
 
     def imposta_ridotto(self, attivo):
+        """Spunta "Riduci a icona": si applica subito e resta salvata per i prossimi avvii."""
         attivo = bool(attivo)
         scrivi_config("avvio", "ridotto_a_icona", "true" if attivo else "false")
         self._cfg.setdefault("avvio", {})["ridotto_a_icona"] = attivo
+        self.fuori_dalla_barra(attivo)
         return attivo
 
     def apri_temi(self):

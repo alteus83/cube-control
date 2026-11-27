@@ -22,6 +22,7 @@ CAMPI = [
     ("avvio", "automatico", "bool", False, False),
     ("avvio", "ridotto_a_icona", "bool", False, False),
     ("streamdeck", "coppia", "bool", False, False),
+    ("aggiornamenti", "controlla", "bool", True, False),
     ("aggiornamento", "secondi", "float", 1.0, False),
     ("giochi", "secondi_per_entrare", "int", 3, True),
     ("giochi", "secondi_per_uscire", "int", 8, True),
@@ -36,6 +37,18 @@ CAMPI = [
     ("grafici", "secondi_storico", "int", 120, False),
     ("grafici", "fps_massimo", "int", 200, False),
 ]
+
+
+def _pawnio_installato():
+    """Il driver PawnIO e' installato se Windows lo conosce come servizio."""
+    if sys.platform != "win32":
+        return True
+    import winreg
+    try:
+        winreg.CloseKey(winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Services\PawnIO"))
+        return True
+    except OSError:
+        return False
 
 
 def _in_toml(tipo, valore):
@@ -71,15 +84,19 @@ class ApiImpostazioni:
         self._menu = api_menu
         self._demo = demo
         self._finestra = None
+        self._scheda_iniziale = None
 
     # ---------- finestra
-    def _apri(self):
+    def _apri(self, scheda=None):
         """Apre la finestra sul monitor piu' grande (o la riporta davanti se e' gia' aperta)."""
         import webview
+        self._scheda_iniziale = scheda
         if self._finestra is not None:
             try:
                 self._finestra.restore()
                 self._finestra.show()
+                if scheda:
+                    self._finestra.evaluate_js(f"apriScheda({json.dumps(scheda)})")
                 return
             except Exception:  # noqa: BLE001 - era stata chiusa
                 self._finestra = None
@@ -129,7 +146,65 @@ class ApiImpostazioni:
                         for i, s in enumerate(webview.screens, 1)],
             "temi": elenco_temi(),
             "streamdeck": self.stato_streamdeck(),
+            "scheda": self._scheda_iniziale,
         }
+
+    def controllo(self):
+        """Elenco dei controlli per la scheda "Controllo": [{nome, ok, testo, azione}]."""
+        import ctypes
+        import webview
+        import streamdeck
+        from fps import trova_presentmon
+        voci = []
+        admin = bool(ctypes.windll.shell32.IsUserAnAdmin()) if sys.platform == "win32" else True
+        voci.append({"nome": "Permessi di amministratore", "ok": admin,
+                     "testo": "Cube Control e' avviato come amministratore" if admin
+                     else "Serve per le temperature: avvia CubeControl.exe (chiede i permessi da solo)"})
+        pawnio = _pawnio_installato()
+        voci.append({"nome": "Driver PawnIO (temperature)", "ok": pawnio,
+                     "testo": "Installato" if pawnio else "Non installato: senza non si leggono le temperature della CPU",
+                     "azione": None if pawnio else "pawnio"})
+        sensori = self._menu._sensori_ok
+        voci.append({"nome": "Lettura delle temperature", "ok": sensori is not False,
+                     "testo": "In attesa dei primi dati..." if sensori is None else
+                     ("Funziona" if sensori else "Non funziona: controlla PawnIO e i permessi, poi riavvia il PC")})
+        pm = trova_presentmon()
+        voci.append({"nome": "PresentMon (FPS)", "ok": pm is not None,
+                     "testo": "Trovato" if pm else "Manca: gli FPS si leggeranno solo con RTSS acceso"})
+        piccolo = any((s.width, s.height) == (800, 600) for s in webview.screens)
+        voci.append({"nome": "Monitor piccolo 800x600", "ok": piccolo,
+                     "testo": "Trovato" if piccolo else "Non trovato: scegli il monitor giusto in Generale"})
+        sd_inst = streamdeck.percorso_exe() is not None
+        voci.append({"nome": "Software Stream Deck", "ok": sd_inst,
+                     "testo": ("Installato" + (", aperto" if streamdeck.in_esecuzione() else ", chiuso")) if sd_inst
+                     else "Non installato (serve solo se usi lo Stream Deck)", "facoltativo": True})
+        return voci
+
+    def installa_pawnio(self):
+        """Installa il driver PawnIO con winget (il gestore di programmi di Windows)."""
+        try:
+            r = subprocess.run(["winget", "install", "--id", "namazso.PawnIO", "-e", "--silent",
+                                "--accept-package-agreements", "--accept-source-agreements"],
+                               capture_output=True, text=True, timeout=600, creationflags=0x08000000)
+        except FileNotFoundError:
+            return "winget non trovato: scarica PawnIO dal sito https://pawnio.eu e installalo"
+        except subprocess.TimeoutExpired:
+            return "L'installazione ci mette troppo: riprova piu' tardi"
+        if _pawnio_installato():
+            return "PawnIO installato. Riavvia il PC per leggere le temperature."
+        return "Installazione non riuscita: scarica PawnIO dal sito https://pawnio.eu"
+
+    # ---------- aggiornamenti
+    def stato_aggiornamenti(self):
+        agg = self._menu._aggiornamenti
+        return dict(agg.stato) if agg else None
+
+    def controlla_aggiornamenti(self):
+        agg = self._menu._aggiornamenti
+        return agg.controlla() if agg else None
+
+    def installa_aggiornamento(self):
+        return self._menu.installa_aggiornamento()
 
     def stato_streamdeck(self):
         import streamdeck
@@ -169,6 +244,8 @@ class ApiImpostazioni:
         fin = self._menu._finestra
         if "schermo.numero_monitor" in cambiati and self._cfg["schermo"]["numero_monitor"] > 0:
             self._menu.sposta_monitor(self._cfg["schermo"]["numero_monitor"])
+        if "avvio.ridotto_a_icona" in cambiati:
+            self._menu.fuori_dalla_barra(bool(self._cfg["avvio"]["ridotto_a_icona"]))
         if "schermo.sempre_in_primo_piano" in cambiati and fin is not None:
             fin.on_top = bool(self._cfg["schermo"]["sempre_in_primo_piano"])
         if "avvio.automatico" in cambiati:
@@ -199,8 +276,6 @@ class ApiImpostazioni:
         fin = self._menu._finestra
         if fin is None:
             return "schermata non disponibile"
-        if self._menu._nascosta:
-            self._menu.mostra()                 # se era ridotta a icona la faccio vedere
         nome = tema["nome"] or nome_file.removesuffix(".toml")
         fin.evaluate_js(f"provaTema({json.dumps(tema)}, {json.dumps(nome)}, {int(secondi)})")
         print(f"Prova del tema {nome_file} per {secondi} secondi")

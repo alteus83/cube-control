@@ -39,7 +39,12 @@ IGNORA_DI_BASE = {
     "steamwebhelper.exe", "steam.exe", "epicgameslauncher.exe", "galaxyclient.exe",
     "discord.exe", "spotify.exe", "python.exe", "pythonw.exe", "streamdeck.exe",
     "aida64.exe", "rtss.exe", "msiafterburner.exe", "nvidia overlay.exe", "nvcontainer.exe",
-    "presentmon.exe", "obs64.exe",
+    "presentmon.exe", "obs64.exe", "cubecontrol.exe",
+    # launcher dei giochi (disegnano anche loro, ma non sono giochi)
+    "rsi launcher.exe", "battle.net.exe", "eadesktop.exe", "eabackgroundservice.exe",
+    "ubisoftconnect.exe", "upc.exe", "xboxpcapp.exe", "gamingservices.exe",
+    "riotclientux.exe", "riotclientservices.exe", "rockstarlauncher.exe", "launcher.exe",
+    "playnite.desktopapp.exe", "playnite.fullscreenapp.exe", "heroicgameslauncher.exe",
 }
 
 

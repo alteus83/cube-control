@@ -69,7 +69,18 @@ def ciclo_aggiornamento(finestra, cfg, demo, api):
     if api._vassoio is not None:
         api._vassoio.avvia()                    # icona vicino all'orologio
     if not demo and cfg.get("avvio", {}).get("ridotto_a_icona", False):
-        api.riduci_a_icona()                    # parte nascosto: si riapre dall'icona vicino all'orologio
+        api.fuori_dalla_barra(True)             # niente pulsante nella barra: resta l'icona vicino all'orologio
+    if not demo and api._aggiornamenti is not None:
+        api._aggiornamenti.avvia_controllo_periodico()
+    if not demo and not cfg.get("avvio", {}).get("benvenuto_visto", False):
+        # primo avvio: apro le Impostazioni sulla scheda "Controllo" con i passi da verificare
+        def benvenuto():
+            time.sleep(4)
+            api._impostazioni._apri(scheda="controllo")
+            from menu import scrivi_config
+            scrivi_config("avvio", "benvenuto_visto", "true")
+            cfg.setdefault("avvio", {})["benvenuto_visto"] = True
+        threading.Thread(target=benvenuto, daemon=True).start()
 
     import streamdeck
     from temi import carica_tema
@@ -86,6 +97,7 @@ def ciclo_aggiornamento(finestra, cfg, demo, api):
             dati = lettore.leggi()
             dati["ora"] = time.strftime("%H:%M")
             dati["gioco"] = rilevatore.aggiorna(dati.get("fps"))
+            api._sensori_ok = dati.get("sensori_ok", True) is not False   # per la scheda Controllo
             if dati["gioco"]["nome"] != ultimo_gioco:
                 ultimo_gioco = dati["gioco"]["nome"]
                 if ultimo_gioco:
@@ -194,6 +206,8 @@ def main():
     parser.add_argument("--sensori", action="store_true", help="elenca tutti i sensori")
     parser.add_argument("--fps", action="store_true", help="prova la lettura degli FPS")
     parser.add_argument("--riavvio", action="store_true", help="(interno) aspetta che la copia precedente si chiuda")
+    parser.add_argument("--imposta-avvio", choices=["si", "no"],
+                        help="(installatore) attiva o toglie l'avvio con Windows ed esce")
     args = parser.parse_args()
 
     if args.fps:
@@ -202,6 +216,15 @@ def main():
 
     if args.sensori:
         salva_elenco_sensori()
+        return
+
+    if args.imposta_avvio:
+        from avvio_automatico import sincronizza
+        from menu import scrivi_config
+        attivo = args.imposta_avvio == "si"
+        scrivi_config("avvio", "automatico", "true" if attivo else "false")
+        cfg = carica_config()
+        sincronizza(cfg)
         return
 
     if not args.demo and not args.finestra and gia_in_esecuzione(attesa=20 if args.riavvio else 0):
@@ -224,6 +247,8 @@ def main():
     api._impostazioni = ApiImpostazioni(cfg, api, demo=args.demo)   # finestra Impostazioni
     from vassoio import Vassoio
     api._vassoio = Vassoio(api)                 # icona nell'area di notifica
+    from aggiornamenti import Aggiornamenti
+    api._aggiornamenti = Aggiornamenti(cfg)     # controllo nuove versioni su GitHub
 
     schermo = None if args.finestra else scegli_schermo(webview, cfg)
     if schermo is None:

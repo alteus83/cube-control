@@ -4,11 +4,68 @@ const campi = () => [...document.querySelectorAll("[data-campo]")];
 let iniziali = {};                       // valori al caricamento, per capire cosa e' cambiato
 
 // ---- schede
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+function apriScheda(nome) {
+  const b = document.querySelector(`nav button[data-scheda="${nome}"]`);
+  if (!b) return;
   document.querySelectorAll("nav button, .scheda").forEach(x => x.classList.remove("attiva"));
   b.classList.add("attiva");
-  document.getElementById(b.dataset.scheda).classList.add("attiva");
-});
+  document.getElementById(nome).classList.add("attiva");
+  if (nome === "controllo") { mostraControllo(); mostraAggiornamenti(); }
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => apriScheda(b.dataset.scheda));
+
+// ---- scheda Controllo
+async function mostraControllo() {
+  const voci = await pywebview.api.controllo();
+  const box = $("#elenco-controllo");
+  box.innerHTML = "";
+  voci.forEach(v => {
+    const r = document.createElement("div");
+    r.className = "controllo " + (v.ok ? "ok" : "no") + (v.facoltativo ? " facoltativo" : "");
+    const s = document.createElement("span"); s.className = "segno"; s.textContent = v.ok ? "✓" : (v.facoltativo ? "–" : "✗");
+    const n = document.createElement("b"); n.textContent = v.nome;
+    const t = document.createElement("small"); t.textContent = v.testo;
+    r.append(s, n);
+    if (v.azione === "pawnio") {
+      const b = document.createElement("button"); b.textContent = "Installa PawnIO";
+      b.onclick = async () => {
+        b.disabled = true; b.textContent = "Installazione...";
+        messaggio(await pywebview.api.installa_pawnio(), "ok");
+        mostraControllo();
+      };
+      r.appendChild(b);
+    }
+    r.appendChild(t);
+    box.appendChild(r);
+  });
+}
+$("#ricontrolla").onclick = mostraControllo;
+
+// ---- aggiornamenti
+function scriviAggiornamenti(a) {
+  const st = $("#agg-stato"), inst = $("#agg-installa"), note = $("#agg-note");
+  if (!a) { st.textContent = "Controllo aggiornamenti non disponibile."; return; }
+  inst.hidden = !a.disponibile; note.hidden = !a.disponibile || !a.note;
+  if (a.in_corso) st.innerHTML = `Aggiornamento in corso (${a.in_corso})...`;
+  else if (a.disponibile) {
+    st.innerHTML = `Versione installata <b>${a.attuale}</b> · disponibile la <b class="si">${a.versione}</b>`;
+    inst.textContent = `Aggiorna alla versione ${a.versione}`;
+    note.textContent = a.note;
+  } else if (a.errore) st.textContent = `Versione installata ${a.attuale}. Non sono riuscito a controllare GitHub: ${a.errore}`;
+  else if (a.controllato) st.innerHTML = `Versione installata <b>${a.attuale}</b>: è l'ultima disponibile.`;
+  else st.textContent = `Versione installata ${a.attuale}. Controllo non ancora fatto.`;
+}
+async function mostraAggiornamenti() { scriviAggiornamenti(await pywebview.api.stato_aggiornamenti()); }
+$("#agg-controlla").onclick = async () => {
+  $("#agg-stato").textContent = "Controllo su GitHub...";
+  scriviAggiornamenti(await pywebview.api.controlla_aggiornamenti());
+};
+$("#agg-installa").onclick = async () => {
+  $("#agg-installa").disabled = true;
+  $("#agg-stato").textContent = "Scarico l'aggiornamento... Cube Control si chiuderà e si riaprirà da solo.";
+  const r = await pywebview.api.installa_aggiornamento();
+  if (r !== "ok") { messaggio(r, "errore"); $("#agg-installa").disabled = false; mostraAggiornamenti(); }
+};
 
 // ---- lettura e scrittura dei campi
 function leggiCampo(el) {
@@ -103,6 +160,8 @@ async function carica() {
   campi().forEach(el => { iniziali[el.dataset.campo] = leggiCampo(el); });
   mostraStreamDeck(d.streamdeck);
   mostraTemi(d.temi);
+  if (d.scheda === "controllo") $("#benvenuto").hidden = false;     // primo avvio
+  if (d.scheda) apriScheda(d.scheda);
 }
 
 // ---- salvataggio

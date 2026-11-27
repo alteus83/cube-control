@@ -12,6 +12,7 @@
 </header>
 
 <nav>
+  <button data-scheda="controllo">Controllo</button>
   <button data-scheda="generale" class="attiva">Generale</button>
   <button data-scheda="streamdeck">Stream Deck</button>
   <button data-scheda="giochi">Giochi e FPS</button>
@@ -20,6 +21,28 @@
 </nav>
 
 <main>
+  <!-- ===== CONTROLLO (si apre da solo al primo avvio) ===== -->
+  <section id="controllo" class="scheda">
+    <div class="benvenuto" id="benvenuto" hidden>
+      <b>Benvenuto in Cube Control!</b>
+      Qui sotto vedi se è tutto pronto. Dove c'è una ✗ trovi cosa fare. Quando è tutto a posto
+      puoi chiudere questa finestra: la ritrovi con il tasto destro sulla schermata → Impostazioni...
+    </div>
+    <h2>Stato del programma</h2>
+    <div id="elenco-controllo"></div>
+    <div class="azioni"><button id="ricontrolla">Controlla di nuovo</button></div>
+
+    <h2>Aggiornamenti</h2>
+    <p class="stato" id="agg-stato">...</p>
+    <div class="azioni">
+      <button id="agg-controlla">Controlla ora</button>
+      <button id="agg-installa" class="verde" hidden>Aggiorna</button>
+    </div>
+    <pre class="note" id="agg-note" hidden></pre>
+    <label class="spunta"><input type="checkbox" data-campo="aggiornamenti.controlla">
+      Controlla da solo se ci sono aggiornamenti <em>all'avvio e ogni 6 ore; prima di installare chiede sempre</em></label>
+  </section>
+
   <!-- ===== GENERALE ===== -->
   <section id="generale" class="scheda attiva">
     <h2>Schermata</h2>
@@ -34,7 +57,7 @@
     <label class="spunta"><input type="checkbox" data-campo="avvio.automatico">
       Avvia con Windows <em>parte da solo all'accensione, senza chiedere i permessi</em></label>
     <label class="spunta"><input type="checkbox" data-campo="avvio.ridotto_a_icona">
-      Avvia ridotto a icona <em>sparisce dalla barra delle applicazioni: si riapre dall'icona vicino all'orologio</em></label>
+      Riduci a icona <em>la schermata resta sul monitor piccolo, ma non compare nella barra delle applicazioni: resta solo l'icona vicino all'orologio</em></label>
   </section>
 
   <!-- ===== STREAM DECK ===== -->
