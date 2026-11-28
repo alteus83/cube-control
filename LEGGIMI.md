@@ -87,10 +87,15 @@ Stream Deck se non è aperto.
 
 **Profili nuovi:** per ogni gioco senza profilo c'è il pulsante **Crea profilo**: Cube Control
 prepara un profilo con i tasti utili del gioco (più Menu, Screenshot, Ultima clip, Registra e
-Overlay NVIDIA) e lo manda al software Stream Deck, dove confermi l'importazione. Se Cube
-Control ha già visto il gioco, il profilo arriva già abbinato. Quando giochi a qualcosa senza
-profilo arriva un avviso vicino all'orologio. I tasti si cambiano nel tema del gioco, nella
-sezione `[streamdeck]`.
+Overlay NVIDIA) e lo manda al software Stream Deck, dove confermi l'importazione. Il profilo
+arriva senza abbinamento. Quando giochi a qualcosa senza profilo arriva un avviso vicino
+all'orologio. I tasti si cambiano nel tema del gioco, nella sezione `[streamdeck]`.
+
+**Abbinamenti:** per ogni gioco scegli dal menu a tendina quale profilo usare e premi **Salva
+abbinamenti** (il software Stream Deck si chiude e si riapre da solo un attimo). Se Cube Control
+non sa ancora dov'è il gioco, ti fa scegliere il suo file `.exe`. Sotto trovi tutti i profili
+con **Togli abbinamento** ed **Elimina**: prima di ogni modifica Cube Control fa una copia di
+sicurezza, e i profili eliminati si ripristinano con un clic.
 
 ---
 
