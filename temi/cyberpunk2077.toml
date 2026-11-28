@@ -1,0 +1,13 @@
+# Cyberpunk 2077
+nome = "Cyberpunk 2077"
+exe = ["cyberpunk2077.exe"]
+
+[colori]
+principale = "#fcee0a"
+sfondo = "#2a2600"
+sfondo2 = "#050505"
+
+[streamdeck]
+# tasti del profilo Stream Deck: ["NOME SUL TASTO", "scorciatoia"] (massimo 10)
+tasti = [["MAPPA", "M"], ["INVENTARIO", "I"], ["DIARIO", "J"], ["PERSONAGGIO", "P"], ["CRAFTING", "C"],
+         ["SCANNER", "Tab"], ["CHIAMA AUTO", "V"], ["TELEFONO", "T"], ["FOTO", "N"], ["SALVA RAPIDO", "F5"]]

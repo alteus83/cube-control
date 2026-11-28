@@ -105,3 +105,9 @@ footer button.leggero { background: none; border-color: transparent; color: var(
 footer button.primario { background: var(--blu); border-color: var(--blu); color: #04122e; }
 footer button.primario:hover { background: #5cc6ff; }
 footer button.evidenza { background: #ffb347; border-color: #ffb347; color: #2a1600; }
+td.azione { text-align: right; width: 1%; white-space: nowrap; }
+td.azione button { background: #1a2654; color: var(--testo); border: 1px solid var(--bordo); border-radius: 6px;
+  padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
+td.azione button:hover { border-color: var(--blu); }
+td.azione button:disabled { opacity: .7; cursor: default; }
+#sd-avviso .azioni { margin-top: 10px; }

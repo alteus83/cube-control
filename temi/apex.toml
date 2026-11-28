@@ -1,0 +1,12 @@
+# Apex Legends
+nome = "Apex Legends"
+exe = ["r5apex.exe", "r5apex_dx12.exe"]
+
+[colori]
+principale = "#da292a"
+sfondo = "#2b0a0a"
+sfondo2 = "#060303"
+
+[streamdeck]
+tasti = [["MAPPA", "M"], ["INVENTARIO", "Tab"], ["TATTICA", "Q"], ["ULTIMATE", "Z"], ["CURA", "4"],
+         ["ARMA 1", "1"], ["ARMA 2", "2"], ["GRANATA", "G"], ["RICARICA", "R"], ["INTERAGISCI", "E"]]

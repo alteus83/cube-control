@@ -99,6 +99,15 @@ function mostraStreamDeck(sd) {
   if (!sd.installato) stato.innerHTML = 'Software Stream Deck: <b class="no">non trovato</b> (installalo dal sito Elgato)';
   else stato.innerHTML = `Software Stream Deck: <b class="${sd.aperto ? "si" : "no"}">${sd.aperto ? "aperto" : "chiuso"}</b>`;
   $("#sd-avvia").hidden = !sd.installato || sd.aperto;
+  // avviso: l'ultimo gioco riconosciuto non ha un profilo
+  const avv = $("#sd-avviso"), sp = sd.senza_profilo;
+  avv.hidden = !sp || !sd.installato;
+  if (sp) {
+    avv.querySelector("b").textContent = `${sp.nome} non ha un profilo Stream Deck.`;
+    const bott = avv.querySelector("button");
+    bott.hidden = !sp.file;
+    bott.onclick = () => creaProfilo(sp.file, bott);
+  }
   const corpo = $("#sd-tabella");
   corpo.innerHTML = "";
   sd.abbinamenti.forEach(r => {
@@ -109,8 +118,26 @@ function mostraStreamDeck(sd) {
     p.textContent = r.profilo || "nessun profilo";
     p.className = r.da_abbinare ? "da" : (r.profilo ? "si" : "no");
     if (r.da_abbinare) p.title = "Profilo da abbinare a un gioco nel software Stream Deck";
-    tr.append(g, p); corpo.appendChild(tr);
+    const a = document.createElement("td"); a.className = "azione";
+    if (!r.profilo && r.file && sd.installato) {
+      const b = document.createElement("button");
+      b.textContent = "Crea profilo";
+      b.title = (r.tasti ? `${r.tasti} tasti del gioco` : "Solo i tasti comuni") + " + menu, screenshot e registrazione NVIDIA" +
+                (r.visto ? " · verrà già abbinato al gioco" : " · da abbinare nel software Elgato");
+      b.onclick = () => creaProfilo(r.file, b);
+      a.appendChild(b);
+    }
+    tr.append(g, p, a); corpo.appendChild(tr);
   });
+}
+
+async function creaProfilo(file, bottone) {
+  bottone.disabled = true; bottone.textContent = "Creo...";
+  const r = await pywebview.api.crea_profilo_streamdeck(file);
+  messaggio(r.messaggio, r.ok ? "ok" : "errore");
+  $("#sd-esito").textContent = r.messaggio; $("#sd-esito").hidden = false;
+  bottone.textContent = r.ok ? "Inviato ✓" : "Riprova"; bottone.disabled = r.ok;
+  setTimeout(aggiornaStreamDeck, 8000);       // dopo l'importazione nel software Elgato il profilo compare
 }
 
 // ---- temi

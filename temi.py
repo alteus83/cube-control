@@ -68,7 +68,9 @@ def elenco_temi():
         if f.stem.lower() + ".exe" not in exe:
             exe.append(f.stem.lower() + ".exe")
         colore = (dati.get("colori") or {}).get("principale")
+        tasti = (dati.get("streamdeck") or {}).get("tasti", [])
         temi.append({"file": f.name, "nome": str(dati.get("nome") or f.stem), "exe": exe,
+                     "tasti": len(tasti) if isinstance(tasti, list) else 0,
                      "colore": colore if isinstance(colore, str) and HEX.match(colore) else None,
                      "errore": errore})
     return temi

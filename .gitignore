@@ -7,3 +7,5 @@ dist/
 build/
 # programma installato (se si installa dentro questa cartella)
 Cube Control/
+profili_streamdeck/
+giochi_visti.json

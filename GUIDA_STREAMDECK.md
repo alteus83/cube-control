@@ -9,6 +9,10 @@ già un profilo**: i giochi senza profilo non si toccano.
 abbinati (pallino arancione). Con la spunta "Lavora in coppia" Cube Control avvia anche
 il software Stream Deck se non è aperto.
 
+**Profili pronti:** per i giochi senza profilo, nella stessa scheda c'è **Crea profilo**: il
+profilo arriva al software Stream Deck da importare (già abbinato se Cube Control ha già visto
+il gioco; altrimenti abbinalo come spiegato qui sotto).
+
 ## Situazione trovata sul tuo PC
 | Profilo | Abbinato a | Cosa fare |
 |---|---|---|

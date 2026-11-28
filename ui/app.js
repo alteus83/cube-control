@@ -346,6 +346,9 @@ async function apriMenu(x, y) {
       });
       document.getElementById("m-avvio").classList.toggle("scelta", !!st.avvio_automatico);
       document.getElementById("m-ridotto").classList.toggle("scelta", !!st.ridotto_a_icona);
+      const prof = document.getElementById("m-profilo");    // compare se l'ultimo gioco non ha un profilo Stream Deck
+      prof.hidden = !st.senza_profilo;
+      if (st.senza_profilo) prof.textContent = `🎛 Crea profilo Stream Deck per ${st.senza_profilo.nome}`;
       const agg = document.getElementById("m-aggiorna");   // compare solo se su GitHub c'e' una versione nuova
       agg.hidden = !(st.aggiornamento && st.aggiornamento.disponibile);
       if (!agg.hidden) agg.textContent = `⬆ Aggiorna alla versione ${st.aggiornamento.versione}`;
@@ -379,6 +382,7 @@ document.getElementById("m-ridotto").onclick = async ev => {
   if (a) el.classList.toggle("scelta", await a.imposta_ridotto(!el.classList.contains("scelta")));
 };
 document.getElementById("m-aggiorna").onclick = () => { chiudiMenu(); api() && api().installa_aggiornamento(); };
+document.getElementById("m-profilo").onclick = () => { chiudiMenu(); api() && api().apri_streamdeck(); };
 document.getElementById("m-impostazioni").onclick = () => { chiudiMenu(); api() && api().apri_impostazioni(); };
 document.getElementById("m-temi").onclick = () => { chiudiMenu(); api() && api().apri_temi(); };
 document.getElementById("m-chiudi").onclick = () => { chiudiMenu(); api() && api().chiudi(); };

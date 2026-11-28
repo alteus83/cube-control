@@ -2,6 +2,13 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.5.0 - 28/11/2026
+- **15 giochi nuovi** con il loro tema: Cyberpunk 2077, Baldur's Gate 3, GTA V, Red Dead Redemption 2, Battlefield 6, Apex Legends, Valorant, Counter-Strike 2, Minecraft, Forza Horizon 5, Flight Simulator, Helldivers 2, Diablo IV, The Witcher 3, No Man's Sky.
+- **Profili Stream Deck creati da Cube Control**: in Impostazioni → Stream Deck, "Crea profilo" prepara un profilo con i tasti utili del gioco (icone con il colore del gioco) e lo manda al software Elgato da importare. Se Cube Control ha già visto il gioco, il profilo arriva già abbinato.
+- La terza fila di ogni profilo è uguale per tutti: Menu, Screenshot, Ultima clip, Registra, Overlay NVIDIA.
+- Quando giochi a qualcosa senza profilo Stream Deck arriva un avviso vicino all'orologio e nel menu col tasto destro compare "Crea profilo Stream Deck per ...".
+- I tasti dei profili si cambiano nel file del tema, sezione `[streamdeck]`.
+
 ## 1.4.2 - 28/11/2026
 - L'installatore chiude ogni Cube Control aperto (anche copie vecchie in altre cartelle) prima di installare: prima la copia vecchia restava aperta e quella nuova si chiudeva subito, come se crashasse.
 - Se apri Cube Control quando è già aperto compare un messaggio, invece di chiudersi senza dire niente.

@@ -31,6 +31,15 @@ class Vassoio:
         self._icona = pystray.Icon("CubeControl", immagine, "Cube Control", menu=voci)
         self._icona.run_detached()
 
+    def avviso(self, titolo, testo):
+        """Fumetto di Windows vicino all'orologio."""
+        if self._icona is None:
+            return
+        try:
+            self._icona.notify(testo, titolo)
+        except Exception as e:  # noqa: BLE001
+            print("Avviso non mostrato:", e)
+
     def ferma(self):
         if self._icona is not None:
             try:

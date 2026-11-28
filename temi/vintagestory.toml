@@ -5,3 +5,7 @@ nome = "Vintage Story"
 principale = "#c9a05a"
 sfondo = "#33240f"
 sfondo2 = "#0a0805"
+
+[streamdeck]
+# tasti da verificare nel gioco
+tasti = [["INVENTARIO", "E"], ["MAPPA", "M"], ["PERSONAGGIO", "C"]]

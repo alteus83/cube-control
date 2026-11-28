@@ -109,9 +109,14 @@ def ciclo_aggiornamento(finestra, cfg, demo, api):
                         print("  ATTENZIONE tema:", a)
                     print("  Tema:", "trovato" if tema else f"nessuno (per averlo crea temi\\{exe.lower().removesuffix('.exe')}.toml)")
                     nome_tema = tema["nome"] if tema else None
-                    if streamdeck.attivo(cfg):
+                    if not demo:
+                        from giochi import percorso_exe
+                        streamdeck.ricorda_gioco(exe, percorso_exe((dati.get("fps") or {}).get("pid")))
+                    if not demo and streamdeck.percorso_exe() is not None:
                         profilo = streamdeck.profilo_per_exe(exe)
                         print("  Profilo Stream Deck:", profilo or "nessuno abbinato a questo gioco")
+                        if not profilo:
+                            api.segnala_senza_profilo(nome_tema or ultimo_gioco, exe, tema)
                     try:
                         finestra.evaluate_js(f"impostaTema({json.dumps(tema)})")
                     except Exception:  # noqa: BLE001 - finestra chiusa

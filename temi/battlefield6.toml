@@ -1,0 +1,12 @@
+# Battlefield 6
+nome = "Battlefield 6"
+exe = ["bf6.exe", "battlefield6.exe"]
+
+[colori]
+principale = "#ff7a1a"
+sfondo = "#2a1706"
+sfondo2 = "#050404"
+
+[streamdeck]
+tasti = [["MAPPA", "M"], ["CLASSIFICA", "Tab"], ["SEGNALA", "Q"], ["ARMA 1", "1"], ["ARMA 2", "2"],
+         ["GADGET 1", "3"], ["GADGET 2", "4"], ["GRANATA", "G"], ["RICARICA", "R"]]

@@ -69,9 +69,16 @@
     <p class="stato" id="sd-stato"></p>
     <p class="nota">I profili cambiano da soli con gli <b>Smart Profiles</b> del software Elgato:
       ogni profilo va abbinato al file .exe del suo gioco (vedi GUIDA_STREAMDECK.md).
-      Cube Control li legge soltanto, non li modifica.</p>
+      Cube Control non modifica i tuoi profili: può crearne di nuovi, che importi tu nel software Elgato con un clic.</p>
+    <div class="benvenuto" id="sd-avviso" hidden>
+      <b></b>
+      Cube Control può crearlo con i tasti utili del gioco e mandarlo al software Stream Deck:
+      lì conferma l'importazione. Se Cube Control ha già visto il gioco, il profilo arriva già abbinato.
+      <div class="azioni"><button class="verde">Crea il profilo</button></div>
+    </div>
+    <p class="stato" id="sd-esito" hidden></p>
     <h2>Giochi e profili</h2>
-    <table><thead><tr><th>Gioco</th><th>Profilo Stream Deck</th></tr></thead>
+    <table><thead><tr><th>Gioco</th><th>Profilo Stream Deck</th><th></th></tr></thead>
       <tbody id="sd-tabella"></tbody></table>
     <div class="azioni"><button id="sd-aggiorna">Aggiorna elenco</button>
       <button id="sd-avvia">Avvia Stream Deck</button></div>

@@ -81,6 +81,79 @@ def profilo_per_exe(exe, elenco=None):
     return None
 
 
+def crea_e_importa(nome_file_tema):
+    """
+    Crea il profilo Stream Deck del gioco (dal suo tema) e lo apre con il software Elgato,
+    che lo importa. Restituisce una frase per l'utente.
+    """
+    import tomllib
+    from percorsi import BASE
+    from profili_streamdeck import controlla_tasti, crea_profilo
+    tema = (BASE / "temi" / str(nome_file_tema)).resolve()
+    if tema.parent != (BASE / "temi").resolve() or not tema.is_file():
+        return {"ok": False, "messaggio": "Tema non trovato"}
+    try:
+        dati = tomllib.loads(tema.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "messaggio": f"Il tema ha un errore: {e}"}
+    nome = str(dati.get("nome") or tema.stem)
+    tasti = (dati.get("streamdeck") or {}).get("tasti", [])
+    errori = controlla_tasti(tasti)
+    if errori:
+        return {"ok": False, "messaggio": "Tasti non validi nel tema: " + "; ".join(errori)}
+    altri = dati.get("exe", [])
+    elenco_exe = ([altri] if isinstance(altri, str) else list(altri)) + [tema.stem + ".exe"]
+    percorso = percorso_visto(elenco_exe)
+    contenuto = crea_profilo(nome, tasti, (dati.get("colori") or {}).get("principale"), percorso)
+    cartella = BASE / "profili_streamdeck"
+    cartella.mkdir(exist_ok=True)
+    file = cartella / f"{tema.stem}.streamDeckProfile"
+    file.write_bytes(contenuto)
+    if percorso_exe() is None:
+        return {"ok": False, "messaggio": f"Profilo creato in {file}, ma il software Stream Deck non e' installato"}
+    # tramite explorer.exe il file si apre con i permessi normali: il software Elgato lo importa
+    subprocess.Popen(["explorer.exe", str(file)])
+    if percorso:
+        testo = (f'Profilo "{nome}" creato e inviato al software Stream Deck, gia\' abbinato a {Path(percorso).name}. '
+                 "Nel software Elgato conferma l'importazione.")
+    else:
+        testo = (f'Profilo "{nome}" creato e inviato al software Stream Deck. Cube Control non ha ancora visto '
+                 f"il gioco: nel software Elgato abbinalo al file {elenco_exe[0]} (vedi GUIDA_STREAMDECK.md).")
+    return {"ok": True, "messaggio": testo, "abbinato": bool(percorso)}
+
+
+def _file_visti():
+    from percorsi import BASE
+    return BASE / "giochi_visti.json"
+
+
+def ricorda_gioco(exe, percorso):
+    """Ricorda dove sta il .exe di un gioco riconosciuto (serve per creare profili gia' abbinati)."""
+    if not exe or not percorso:
+        return
+    f = _file_visti()
+    try:
+        visti = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    except Exception:  # noqa: BLE001
+        visti = {}
+    if visti.get(exe.lower()) != str(percorso):
+        visti[exe.lower()] = str(percorso)
+        f.write_text(json.dumps(visti, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def percorso_visto(elenco_exe):
+    """Il percorso completo del primo .exe dell'elenco che Cube Control ha gia' visto girare."""
+    f = _file_visti()
+    try:
+        visti = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    except Exception:  # noqa: BLE001
+        return None
+    for exe in elenco_exe:
+        if exe.lower() in visti:
+            return visti[exe.lower()]
+    return None
+
+
 def abbinamenti():
     """Per ogni gioco con un tema: quale profilo Stream Deck ha (o None)."""
     from temi import elenco_temi
@@ -94,7 +167,8 @@ def abbinamenti():
             if profilo:
                 usati.add(profilo)
                 break
-        righe.append({"gioco": t["nome"], "profilo": profilo})
+        righe.append({"gioco": t["nome"], "profilo": profilo, "file": t["file"],
+                      "tasti": t.get("tasti", 0), "visto": percorso_visto(t["exe"]) is not None})
     # profili abbinati a programmi che non hanno un tema
     for p in elenco:
         if p["exe"] and p["nome"] not in usati:

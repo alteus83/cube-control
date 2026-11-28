@@ -52,6 +52,8 @@ class ApiMenu:
         self._fuori_barra = False
         self._aggiornamenti = None              # controllo versioni su GitHub, collegato da main.py
         self._sensori_ok = None                 # True/False appena arrivano i primi dati (per il Controllo)
+        self._senza_profilo = None              # ultimo gioco riconosciuto senza profilo Stream Deck
+        self._avvisati = set()
 
     def _collega(self, finestra, monitor_attuale, pieno):
         self._finestra = finestra
@@ -74,8 +76,27 @@ class ApiMenu:
             "avvio_automatico": esiste(),
             "ridotto_a_icona": bool(self._cfg.get("avvio", {}).get("ridotto_a_icona", False)),
             "aggiornamento": dict(self._aggiornamenti.stato) if self._aggiornamenti else None,
+            "senza_profilo": self._senza_profilo,
             "demo": self._demo,
         }
+
+    def segnala_senza_profilo(self, nome, exe, tema):
+        """Un gioco senza profilo Stream Deck: avviso vicino all'orologio (una volta) e voce nel menu."""
+        from temi import _trova_file
+        f = _trova_file(exe)
+        self._senza_profilo = {"nome": nome, "exe": exe, "file": f.name if f else None}
+        if exe.lower() in self._avvisati or self._vassoio is None:
+            return
+        self._avvisati.add(exe.lower())
+        self._vassoio.avviso(
+            f"{nome}: nessun profilo Stream Deck",
+            "Tasto destro sulla schermata → \"Crea profilo Stream Deck\" (oppure Impostazioni → Stream Deck).")
+
+    def apri_streamdeck(self):
+        """Voce del menu: apre le Impostazioni sulla scheda Stream Deck."""
+        if self._impostazioni is not None:
+            self._impostazioni._apri(scheda="streamdeck")
+        return "ok"
 
     def installa_aggiornamento(self):
         if self._aggiornamenti is None:

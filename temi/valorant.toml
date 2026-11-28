@@ -1,0 +1,12 @@
+# Valorant
+nome = "Valorant"
+exe = ["valorant-win64-shipping.exe"]
+
+[colori]
+principale = "#ff4655"
+sfondo = "#2c0d12"
+sfondo2 = "#0f1923"
+
+[streamdeck]
+tasti = [["NEGOZIO", "B"], ["PUNTEGGI", "Tab"], ["ABILITA C", "C"], ["ABILITA Q", "Q"], ["ABILITA E", "E"],
+         ["ULTIMATE", "X"], ["ARMA 1", "1"], ["ARMA 2", "2"], ["COLTELLO", "3"], ["SPIKE", "4"]]

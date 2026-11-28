@@ -6,3 +6,6 @@ exe = ["rimworldwin64.exe", "rimworld.exe"]
 principale = "#d98a4a"
 sfondo = "#35200f"
 sfondo2 = "#0a0705"
+
+[streamdeck]
+tasti = [["PAUSA", "Spazio"], ["VELOCITA 1", "1"], ["VELOCITA 2", "2"], ["VELOCITA 3", "3"]]

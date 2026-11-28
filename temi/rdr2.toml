@@ -1,0 +1,12 @@
+# Red Dead Redemption 2
+nome = "Red Dead Redemption 2"
+exe = ["rdr2.exe"]
+
+[colori]
+principale = "#c1272d"
+sfondo = "#2e0c0c"
+sfondo2 = "#070404"
+
+[streamdeck]
+tasti = [["MAPPA", "M"], ["DIARIO", "J"], ["BISACCIA", "B"], ["CHIAMA CAVALLO", "H"], ["RUOTA ARMI", "Tab"],
+         ["VISUALE", "V"]]

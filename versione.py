@@ -8,4 +8,4 @@ Regola (MAGGIORE.MINORE.CORREZIONE):
 Ogni rilascio va descritto in NOVITA.md.
 """
 NOME = "Cube Control"
-VERSIONE = "1.4.2"
+VERSIONE = "1.5.0"

@@ -1,0 +1,11 @@
+# Forza Horizon 5
+nome = "Forza Horizon 5"
+exe = ["forzahorizon5.exe"]
+
+[colori]
+principale = "#e6007e"
+sfondo = "#2d0a1e"
+sfondo2 = "#070306"
+
+[streamdeck]
+tasti = [["RIAVVOLGI", "R"], ["VISUALE", "C"], ["MODALITA FOTO", "P"], ["CLACSON", "H"]]

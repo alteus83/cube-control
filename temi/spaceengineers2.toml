@@ -6,3 +6,7 @@ exe = ["spaceengineers2.exe", "se2.exe", "spaceengineers2-win64-shipping.exe"]
 principale = "#ff8c1a"
 sfondo = "#2e1a08"
 sfondo2 = "#08090c"
+
+[streamdeck]
+# tasti come in Space Engineers 1: da verificare nel 2
+tasti = [["INVENTARIO", "I"], ["TERMINALE", "K"], ["BARRA OGGETTI", "G"], ["CASCO", "J"], ["JETPACK", "X"]]

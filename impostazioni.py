@@ -212,7 +212,18 @@ class ApiImpostazioni:
             "installato": streamdeck.percorso_exe() is not None,
             "aperto": streamdeck.in_esecuzione(),
             "abbinamenti": streamdeck.abbinamenti(),
+            "senza_profilo": self._menu._senza_profilo,
         }
+
+    def crea_profilo_streamdeck(self, nome_file_tema):
+        """Crea il profilo Stream Deck del gioco e lo manda al software Elgato da importare."""
+        import streamdeck
+        try:
+            r = streamdeck.crea_e_importa(nome_file_tema)
+        except Exception as e:  # noqa: BLE001
+            r = {"ok": False, "messaggio": f"Profilo non creato: {e}"}
+        print("Profilo Stream Deck:", r["messaggio"])
+        return r
 
     # ---------- salvataggio
     def salva(self, nuovi):

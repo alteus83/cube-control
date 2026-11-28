@@ -16,3 +16,6 @@ scurisci = 55
 
 [mostra]
 statistiche = true
+
+[streamdeck]
+tasti = [["MAPPA", "G"], ["USA OGGETTO", "R"], ["ACCOVACCIATI", "X"], ["SALTO", "F"]]

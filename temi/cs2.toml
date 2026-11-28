@@ -1,0 +1,12 @@
+# Counter-Strike 2
+nome = "Counter-Strike 2"
+exe = ["cs2.exe"]
+
+[colori]
+principale = "#f3a52b"
+sfondo = "#2a1d08"
+sfondo2 = "#060504"
+
+[streamdeck]
+tasti = [["COMPRA", "B"], ["PUNTEGGI", "Tab"], ["ARMA 1", "1"], ["ARMA 2", "2"], ["COLTELLO", "3"],
+         ["GRANATE", "4"], ["BOMBA", "5"], ["LASCIA ARMA", "G"], ["ISPEZIONA", "F"], ["RICARICA", "R"]]
