@@ -6,7 +6,3 @@ exe = ["minecraft.windows.exe", "javaw.exe"]
 principale = "#62b83e"
 sfondo = "#3b2a17"
 sfondo2 = "#0b0704"
-
-[streamdeck]
-tasti = [["INVENTARIO", "E"], ["CHAT", "T"], ["COMANDO", "/"], ["LANCIA", "Q"], ["SCAMBIA MANO", "F"],
-         ["HUD", "F1"], ["FOTO", "F2"], ["DEBUG", "F3"], ["VISUALE", "F5"], ["PROGRESSI", "L"]]

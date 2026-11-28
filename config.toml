@@ -39,6 +39,8 @@ controlla = true
 # e in log.txt scrive quale profilo Stream Deck e' abbinato al gioco riconosciuto.
 # (I profili si cambiano da soli con gli Smart Profiles di Elgato: vedi GUIDA_STREAMDECK.md)
 coppia = false
+# Profilo principale del desktop (si sceglie in Impostazioni -> Stream Deck). Vuoto = quello di Elgato.
+principale = ""
 
 [sensori]
 # Numero del sensore "Temperature #N" della scheda madre che corrisponde alla

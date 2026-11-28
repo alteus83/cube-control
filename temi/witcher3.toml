@@ -6,7 +6,3 @@ exe = ["witcher3.exe"]
 principale = "#c9c9c9"
 sfondo = "#3a0b0b"
 sfondo2 = "#060404"
-
-[streamdeck]
-tasti = [["MAPPA", "M"], ["INVENTARIO", "I"], ["DIARIO", "J"], ["PERSONAGGIO", "K"], ["MEDITAZIONE", "N"],
-         ["SEGNO", "Q"], ["CHIAMA ROACH", "X"], ["SALVA RAPIDO", "F5"], ["CARICA RAPIDO", "F9"]]

@@ -6,7 +6,3 @@ exe = ["gta5.exe", "gta5_enhanced.exe"]
 principale = "#57b847"
 sfondo = "#13260f"
 sfondo2 = "#040604"
-
-[streamdeck]
-tasti = [["TELEFONO", "Su"], ["INTERAZIONE", "M"], ["MAPPA", "P"], ["RUOTA ARMI", "Tab"], ["VISUALE", "V"],
-         ["FARI", "H"], ["CLACSON", "E"], ["RADIO", "Q"], ["GUARDA DIETRO", "C"]]

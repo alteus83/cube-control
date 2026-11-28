@@ -116,3 +116,11 @@ td.azione button:disabled { opacity: .7; cursor: default; }
 td.azione button + button { margin-left: 6px; }
 td.azione button.rosso { color: #ff8a92; }
 td.azione button.rosso:hover { border-color: #ff5560; }
+.riga-principale { display: flex; gap: 10px; align-items: center; }
+.riga-principale select { flex: 1; }
+.riga-principale button { background: #4f8a17; border: 1px solid #6fb52a; color: var(--testo); border-radius: 6px;
+  padding: 7px 14px; cursor: pointer; font: inherit; font-weight: 600; white-space: nowrap; }
+.riga-principale button:hover { background: #5d9f1d; }
+ul.consigli { margin: 6px 0 4px 20px; color: var(--tenue); font-size: 13.5px; }
+ul.consigli li { margin: 6px 0; }
+ul.consigli b { color: var(--testo); }

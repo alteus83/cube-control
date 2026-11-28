@@ -68,20 +68,25 @@
       <em>se il software Elgato non è aperto lo avvia, e segnala quale profilo usa ogni gioco</em></label>
     <p class="stato" id="sd-stato"></p>
     <p class="nota">I profili cambiano da soli con gli <b>Smart Profiles</b> del software Elgato:
-      ogni profilo va abbinato al file .exe del suo gioco (vedi GUIDA_STREAMDECK.md).
-      Qui sotto scegli tu gli abbinamenti, crei profili nuovi ed elimini quelli che non ti servono (con copia di sicurezza).</p>
-    <div class="benvenuto" id="sd-avviso" hidden>
-      <b></b>
-      Cube Control può crearlo con i tasti utili del gioco e mandarlo al software Stream Deck:
-      lì conferma l'importazione. Se Cube Control ha già visto il gioco, il profilo arriva già abbinato.
-      <div class="azioni"><button class="verde">Crea il profilo</button></div>
+      quando un gioco abbinato è in primo piano usa il suo profilo, altrimenti torna al
+      <b>profilo principale</b>. Qui scegli tu gli abbinamenti ed elimini i profili che non ti servono
+      (sempre con copia di sicurezza). Guida completa: GUIDA_STREAMDECK.md.</p>
+
+    <h2>Profilo principale (desktop)</h2>
+    <p class="nota">È il profilo che "fa da padrone" quando sei sul desktop o in programmi normali.
+      Non deve essere abbinato a nessun programma, altrimenti Elgato lo tratta come profilo di un'app.</p>
+    <div class="riga-principale">
+      <select id="sd-principale"></select>
+      <button id="sd-imposta-principale">Imposta come principale</button>
     </div>
+    <p class="stato" id="sd-principale-stato"></p>
     <p class="stato" id="sd-esito" hidden></p>
+
     <h2>Giochi e profili</h2>
-    <p class="nota">Per ogni gioco scegli tu quale profilo usare, poi premi <b>Salva abbinamenti</b>.
-      Il software Stream Deck si chiude e si riapre da solo per un attimo; prima di ogni modifica
-      Cube Control fa una copia di sicurezza del profilo.</p>
-    <table><thead><tr><th>Gioco</th><th>Profilo Stream Deck</th><th></th></tr></thead>
+    <p class="nota">Per ogni gioco scegli tu quale profilo usare (scaricato da Internet o fatto da te),
+      poi premi <b>Salva abbinamenti</b>. Il software Stream Deck si chiude e si riapre da solo per
+      un attimo; prima di ogni modifica Cube Control fa una copia di sicurezza del profilo.</p>
+    <table><thead><tr><th>Gioco</th><th>Profilo Stream Deck</th></tr></thead>
       <tbody id="sd-tabella"></tbody></table>
     <div class="azioni"><button id="sd-salva" class="verde" disabled>Salva abbinamenti</button>
       <button id="sd-aggiorna">Aggiorna elenco</button>
@@ -95,6 +100,18 @@
       <h2>Profili eliminati</h2>
       <table><tbody id="sd-eliminati"></tbody></table>
     </div>
+
+    <h2>Per evitare conflitti con il software Elgato</h2>
+    <ul class="consigli">
+      <li><b>Un solo profilo per gioco.</b> Se due profili sono abbinati allo stesso .exe, Elgato ne usa uno a caso: Cube Control toglie da solo i doppioni quando salvi.</li>
+      <li><b>Il profilo principale senza abbinamenti.</b> Se è abbinato a un programma (per esempio Discord) cambia ogni volta che quel programma va in primo piano.</li>
+      <li><b>Abbina il gioco, non il launcher.</b> Per Star Citizen va abbinato StarCitizen.exe, non RSI Launcher.exe; per Steam il .exe del gioco, non Steam.</li>
+      <li><b>Togli i cambi di profilo automatici fatti a mano</b> nel software Elgato (azioni "Cambia profilo" su tasti o timer, plugin che cambiano profilo da soli, multi-azioni con cambi di profilo): fanno a gara con gli Smart Profiles.</li>
+      <li><b>Non modificare i profili nel software Elgato mentre Cube Control salva</b>: per un attimo lo chiude e lo riapre. Aspetta che sia riaperto.</li>
+      <li><b>Scorciatoie NVIDIA:</b> Alt+F1 (screenshot), Alt+F9 (registra), Alt+F10 (ultima clip), Alt+Z (overlay) sono della NVIDIA App: se un profilo o un plugin (per esempio "ShadowPlay") le usa per altro, scegline di diverse.</li>
+      <li><b>Se sposti o reinstalli un gioco</b> (altra cartella o altra libreria Steam) l'abbinamento punta al vecchio percorso: risalvalo qui.</li>
+      <li><b>Profili scaricati:</b> prendi la versione per Stream Deck MK.2 (15 tasti) e controlla che i tasti del profilo siano quelli che usi nel gioco.</li>
+    </ul>
   </section>
 
   <!-- ===== GIOCHI E FPS ===== -->

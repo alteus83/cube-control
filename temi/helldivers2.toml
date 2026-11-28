@@ -6,6 +6,3 @@ exe = ["helldivers2.exe"]
 principale = "#ffe710"
 sfondo = "#262200"
 sfondo2 = "#050504"
-
-[streamdeck]
-tasti = [["MAPPA", "Tab"], ["RICARICA", "R"], ["GRANATA", "G"], ["ARMA 1", "1"], ["ARMA 2", "2"]]

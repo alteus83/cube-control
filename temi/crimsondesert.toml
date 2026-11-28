@@ -7,7 +7,3 @@ exe = ["crimsondesert.exe", "crimsondesert_dx12.exe", "crimsondesert-win64-shipp
 principale = "#d6334a"
 sfondo = "#3a0c14"
 sfondo2 = "#08030a"
-
-[streamdeck]
-# comandi non ancora noti con certezza: verifica e cambia
-tasti = [["MAPPA", "M"], ["INVENTARIO", "I"]]

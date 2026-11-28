@@ -99,15 +99,20 @@ function mostraStreamDeck(sd) {
   if (!sd.installato) stato.innerHTML = 'Software Stream Deck: <b class="no">non trovato</b> (installalo dal sito Elgato)';
   else stato.innerHTML = `Software Stream Deck: <b class="${sd.aperto ? "si" : "no"}">${sd.aperto ? "aperto" : "chiuso"}</b>`;
   $("#sd-avvia").hidden = !sd.installato || sd.aperto;
-  // avviso: l'ultimo gioco riconosciuto non ha un profilo
-  const avv = $("#sd-avviso"), sp = sd.senza_profilo;
-  avv.hidden = !sp || !sd.installato;
-  if (sp) {
-    avv.querySelector("b").textContent = `${sp.nome} non ha un profilo Stream Deck.`;
-    const bott = avv.querySelector("button");
-    bott.hidden = !sp.file;
-    bott.onclick = () => creaProfilo(sp.file, bott);
-  }
+  // profilo principale (desktop)
+  const pr = sd.principale || {}, selP = $("#sd-principale");
+  selP.innerHTML = '<option value="">— scegli il profilo del desktop —</option>';
+  sd.abbinamenti.profili.forEach(x => {
+    const o = document.createElement("option"); o.value = x.id;
+    o.textContent = x.nome + (x.exe ? `  (ora abbinato a ${x.exe})` : ""); selP.appendChild(o);
+  });
+  selP.value = pr.id || "";
+  selP.disabled = $("#sd-imposta-principale").disabled = !sd.installato;
+  const st = $("#sd-principale-stato");
+  if (!pr.id) st.innerHTML = 'Nessun profilo principale: sceglilo qui sopra.';
+  else if (pr.abbinato_a) st.innerHTML = `<b class="no">"${pr.nome}" è abbinato a ${pr.abbinato_a}</b>: premi "Imposta come principale" per togliere l'abbinamento.`;
+  else if (!pr.preferito_elgato) st.innerHTML = `"${pr.nome}" è senza abbinamenti. <b class="no">Ultimo passo:</b> selezionalo una volta nel software Stream Deck.`;
+  else st.innerHTML = `<b class="si">✓ "${pr.nome}" è il profilo del desktop</b>, senza abbinamenti.`;
   const corpo = $("#sd-tabella");
   corpo.innerHTML = "";
   const ab = sd.abbinamenti;
@@ -119,10 +124,12 @@ function mostraStreamDeck(sd) {
     const sel = document.createElement("select");
     sel.dataset.file = r.file;
     sel.innerHTML = '<option value="">— nessun profilo —</option>';
-    ab.profili.forEach(pr => {
+    ab.profili.forEach(prf => {
       const o = document.createElement("option");
-      o.value = pr.id;
-      o.textContent = pr.nome + (pr.exe && pr.id !== r.profilo_id ? `  (ora su ${pr.exe})` : "");
+      o.value = prf.id;
+      const princ = prf.id === (sd.principale || {}).id;
+      o.textContent = prf.nome + (princ ? "  (principale del desktop)" : prf.exe && prf.id !== r.profilo_id ? `  (ora su ${prf.exe})` : "");
+      o.disabled = princ;                        // il principale non si abbina ai giochi
       sel.appendChild(o);
     });
     sel.value = r.profilo_id || "";
@@ -133,15 +140,7 @@ function mostraStreamDeck(sd) {
       $("#sd-salva").disabled = !document.querySelector("#sd-tabella select.cambiato");
     };
     p.appendChild(sel);
-    const a = document.createElement("td"); a.className = "azione";
-    if (r.file && sd.installato) {
-      const b = document.createElement("button");
-      b.textContent = "Crea profilo";
-      b.title = (r.tasti ? `${r.tasti} tasti del gioco` : "Solo i tasti comuni") + " + menu, screenshot e registrazione NVIDIA";
-      b.onclick = () => creaProfilo(r.file, b);
-      a.appendChild(b);
-    }
-    tr.append(g, p, a); corpo.appendChild(tr);
+    tr.append(g, p); corpo.appendChild(tr);
   });
   $("#sd-salva").disabled = true;
 
@@ -205,14 +204,14 @@ $("#sd-salva").onclick = async () => {
   aggiornaStreamDeck();
 };
 
-async function creaProfilo(file, bottone) {
-  bottone.disabled = true; bottone.textContent = "Creo...";
-  const r = await pywebview.api.crea_profilo_streamdeck(file);
-  messaggio(r.messaggio, r.ok ? "ok" : "errore");
-  $("#sd-esito").textContent = r.messaggio; $("#sd-esito").hidden = false;
-  bottone.textContent = r.ok ? "Inviato ✓" : "Riprova"; bottone.disabled = r.ok;
-  setTimeout(aggiornaStreamDeck, 8000);       // dopo l'importazione nel software Elgato il profilo compare
-}
+$("#sd-imposta-principale").onclick = async () => {
+  const id = $("#sd-principale").value;
+  if (!id) { messaggio("Scegli prima il profilo del desktop", "errore"); return; }
+  if (!confirm("Imposto questo profilo come principale del desktop?\n" + "Se è abbinato a un programma, l'abbinamento viene tolto (con copia di sicurezza) e il software Stream Deck si chiude e si riapre un attimo.")) return;
+  messaggio("Attendi: imposto il profilo principale...");
+  esito(await pywebview.api.imposta_principale(id));
+  aggiornaStreamDeck();
+};
 
 // ---- temi
 function mostraTemi(temi) {

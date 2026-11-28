@@ -46,11 +46,3 @@
 # gpu = true            # scheda GPU
 # ram = true            # barra RAM
 # vram = true           # barra VRAM
-
-[streamdeck]
-# Tasti del profilo Stream Deck che Cube Control puo' creare per questo gioco
-# (Impostazioni -> Stream Deck -> "Crea profilo"). Massimo 10, riempiono le prime due file;
-# la terza fila e' uguale per tutti: Menu, Screenshot, Ultima clip, Registra, Overlay NVIDIA.
-# Formato: ["NOME SUL TASTO", "scorciatoia"]. Scorciatoie: lettere e numeri, F1-F12, Esc, Tab,
-# Spazio, Invio, Su, Giu, Sinistra, Destra, Pausa, . , / - con Ctrl+, Alt+, Maiusc+ davanti.
-# tasti = [["MAPPA", "M"], ["INVENTARIO", "I"], ["SALVA RAPIDO", "F5"], ["FOTO", "Alt+F1"]]

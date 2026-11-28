@@ -6,6 +6,3 @@ exe = ["fortniteclient-win64-shipping.exe", "fortniteclient-win64-shipping_be.ex
 principale = "#b06cff"
 sfondo = "#2a1060"
 sfondo2 = "#06031a"
-
-[streamdeck]
-tasti = [["MAPPA", "M"], ["INVENTARIO", "I"], ["EMOTE", "B"], ["RICARICA", "R"], ["INTERAGISCI", "E"]]

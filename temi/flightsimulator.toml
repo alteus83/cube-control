@@ -6,7 +6,3 @@ exe = ["flightsimulator2024.exe", "flightsimulator.exe"]
 principale = "#4ab3f4"
 sfondo = "#0b2338"
 sfondo2 = "#03080d"
-
-[streamdeck]
-tasti = [["CARRELLO", "G"], ["FLAP SU", "F6"], ["FLAP GIU", "F7"], ["FRENO PARCHEGGIO", "Ctrl+."], ["FRENI", "."],
-         ["SPOILER", "/"], ["AUTOPILOTA", "Z"], ["PAUSA", "Pausa"]]

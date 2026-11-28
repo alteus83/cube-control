@@ -7,7 +7,3 @@ exe = ["hytale.exe", "hytaleclient.exe", "hytale-client.exe"]
 principale = "#2fd0c4"
 sfondo = "#0a3038"
 sfondo2 = "#02080a"
-
-[streamdeck]
-# comandi non ancora noti con certezza: verifica e cambia
-tasti = [["MAPPA", "M"], ["INVENTARIO", "E"]]

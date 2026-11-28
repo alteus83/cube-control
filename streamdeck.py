@@ -12,6 +12,7 @@ Solo lettura: i file dei profili Elgato non vengono mai modificati.
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import psutil
@@ -156,6 +157,49 @@ def applica_abbinamenti(scelte):
     return _con_elgato_chiuso(lavoro)
 
 
+def preferiti_elgato():
+    """
+    I profili "preferiti" che il software Elgato usa per ogni dispositivo: sono quelli a cui
+    torna quando non c'e' un gioco abbinato in primo piano (il profilo "del desktop").
+    Letti dal registro (sola lettura). Restituisce un insieme di nomi cartella *.sdProfile.
+    """
+    import re
+    if sys.platform != "win32":
+        return set()
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Elgato Systems GmbH\StreamDeck") as k:
+            dati, _ = winreg.QueryValueEx(k, "Devices")
+        # Elgato salva un "QVariant" di Qt: ogni byte e' memorizzato come carattere UTF-16LE,
+        # e dentro i testi sono UTF-16BE (che possono iniziare a byte pari o dispari)
+        interno = bytes(ord(c) & 0xFF for c in bytes(dati).decode("utf-16-le", errors="ignore"))
+        testo = " ".join(interno[i:].decode("utf-16-be", errors="ignore") for i in (0, 1))
+    except Exception:  # noqa: BLE001
+        return set()
+    trovati = re.findall(r"ESDProfilesPreferred.{0,8}?([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})",
+                         testo, re.S)
+    return {f"{t.upper()}.sdProfile" for t in trovati}
+
+
+def imposta_principale(pid):
+    """
+    Profilo principale (desktop): gli tolgo ogni abbinamento a programmi, cosi' il software
+    Elgato lo usa quando sei sul desktop e non lo cambia quando apri un'altra app.
+    """
+    cartella = _cartella_profilo(pid)
+    dati = json.loads((cartella / "manifest.json").read_text(encoding="utf-8-sig"))
+    if not dati.get("AppIdentifier"):
+        return False                                 # gia' senza abbinamento: niente da cambiare
+
+    def lavoro():
+        d = json.loads((cartella / "manifest.json").read_text(encoding="utf-8-sig"))
+        _copia_sicurezza(cartella, "prima-di-principale")
+        d.pop("AppIdentifier", None)
+        _scrivi_manifest(cartella, d)
+        return True
+    return _con_elgato_chiuso(lavoro)
+
+
 def elimina_profilo(pid):
     """Sposta il profilo nella cartella delle copie di sicurezza (si puo' ripristinare)."""
     import shutil
@@ -230,46 +274,6 @@ def profilo_per_exe(exe, elenco=None):
             return p["nome"]
     return None
 
-
-def crea_e_importa(nome_file_tema):
-    """
-    Crea il profilo Stream Deck del gioco (dal suo tema) e lo apre con il software Elgato,
-    che lo importa. Restituisce una frase per l'utente.
-    """
-    import tomllib
-    from percorsi import BASE
-    from profili_streamdeck import controlla_tasti, crea_profilo
-    tema = (BASE / "temi" / str(nome_file_tema)).resolve()
-    if tema.parent != (BASE / "temi").resolve() or not tema.is_file():
-        return {"ok": False, "messaggio": "Tema non trovato"}
-    try:
-        dati = tomllib.loads(tema.read_text(encoding="utf-8"))
-    except Exception as e:  # noqa: BLE001
-        return {"ok": False, "messaggio": f"Il tema ha un errore: {e}"}
-    nome = str(dati.get("nome") or tema.stem)
-    tasti = (dati.get("streamdeck") or {}).get("tasti", [])
-    errori = controlla_tasti(tasti)
-    if errori:
-        return {"ok": False, "messaggio": "Tasti non validi nel tema: " + "; ".join(errori)}
-    altri = dati.get("exe", [])
-    elenco_exe = ([altri] if isinstance(altri, str) else list(altri)) + [tema.stem + ".exe"]
-    # il profilo arriva SENZA abbinamento: lo abbini tu dalla scheda Stream Deck (scelta dell'utente)
-    contenuto = crea_profilo(nome, tasti, (dati.get("colori") or {}).get("principale"), None)
-    cartella = BASE / "profili_streamdeck"
-    cartella.mkdir(exist_ok=True)
-    file = cartella / f"{tema.stem}.streamDeckProfile"
-    file.write_bytes(contenuto)
-    if percorso_exe() is None:
-        return {"ok": False, "messaggio": f"Profilo creato in {file}, ma il software Stream Deck non e' installato"}
-    # tramite explorer.exe il file si apre con i permessi normali: il software Elgato lo importa
-    subprocess.Popen(["explorer.exe", str(file)])
-    if percorso:
-        testo = (f'Profilo "{nome}" creato e inviato al software Stream Deck, gia\' abbinato a {Path(percorso).name}. '
-                 "Nel software Elgato conferma l'importazione.")
-    else:
-        testo = (f'Profilo "{nome}" creato e inviato al software Stream Deck. Cube Control non ha ancora visto '
-                 f"il gioco: nel software Elgato abbinalo al file {elenco_exe[0]} (vedi GUIDA_STREAMDECK.md).")
-    return {"ok": True, "messaggio": testo, "abbinato": bool(percorso)}
 
 
 def _file_visti():

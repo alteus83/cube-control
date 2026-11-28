@@ -1,42 +1,51 @@
 # Stream Deck: profili che cambiano con il gioco
 
-Lo Stream Deck cambia profilo da solo quando si apre un programma abbinato.
-Si fa dal software Elgato, non da Cube Control. **Si abbina solo dove esiste
-già un profilo**: i giochi senza profilo non si toccano.
+Il software Elgato cambia profilo da solo con gli **Smart Profiles**: quando un gioco
+abbinato è in primo piano usa il suo profilo; quando torni al desktop o a un programma
+normale usa il **profilo principale**. Cube Control ti aiuta a organizzare tutto da
+**Impostazioni → Stream Deck** (tasto destro sulla schermata piccola → Impostazioni...).
 
-**Controllo veloce:** in Cube Control, tasto destro → **Impostazioni...** → scheda
-**Stream Deck**: vedi quali giochi hanno un profilo e quali profili non sono ancora
-abbinati (pallino arancione). Con la spunta "Lavora in coppia" Cube Control avvia anche
-il software Stream Deck se non è aperto.
+## 1. Il profilo principale (desktop)
+È quello che "fa da padrone" quando non stai giocando (per te: **Windows**).
+- Sceglilo nel riquadro **Profilo principale (desktop)** e premi **Imposta come principale**.
+- Cube Control gli toglie ogni abbinamento a programmi (prima era abbinato per errore a
+  Discord): un profilo abbinato a un'app cambierebbe ogni volta che quell'app va in primo piano.
+- Il principale non si può abbinare a un gioco.
+- Se la scritta dice "Ultimo passo", selezionalo una volta nel software Stream Deck: da lì
+  in poi Elgato torna sempre a lui quando chiudi un gioco.
 
-**Profili pronti:** per i giochi senza profilo, nella stessa scheda c'è **Crea profilo**: il
-profilo arriva al software Stream Deck da importare (già abbinato se Cube Control ha già visto
-il gioco; altrimenti abbinalo come spiegato qui sotto).
+## 2. Profili dei giochi
+1. Scarica un profilo fatto bene, meglio dal **Marketplace Elgato** (dentro il software
+   Stream Deck o marketplace.elgato.com). Prendi la versione per **Stream Deck MK.2 (15 tasti)**.
+2. **Doppio clic** sul file `.streamDeckProfile`: il software Stream Deck lo importa.
+3. In Cube Control, accanto al gioco, scegli il profilo dal menu a tendina e premi
+   **Salva abbinamenti**. Se Cube Control non sa ancora dov'è il gioco, ti fa scegliere il suo `.exe`.
 
-## Situazione trovata sul tuo PC
-| Profilo | Abbinato a | Cosa fare |
-|---|---|---|
-| Star Citizen | `StarCitizen.exe` | Niente, è già a posto |
-| MW4 - Steam / Tactical Green | niente | Abbinalo al gioco (vedi sotto) |
-| Windows | `Discord.exe` | Togli l'abbinamento: deve essere il profilo "di base" |
-| Cube-Set-Social, Default Profile | niente | Niente |
+Il software Stream Deck si chiude e si riapre da solo per un attimo: è normale.
+Prima di ogni modifica Cube Control fa una **copia di sicurezza** del profilo (cartella
+`copie_streamdeck` nella cartella di Cube Control).
 
-## Come abbinare un profilo a un gioco
-1. Apri il software **Stream Deck** e scegli il profilo (menu a tendina in alto a sinistra).
-2. Apri le impostazioni del profilo (icona a ingranaggio o "..." accanto al suo nome).
-3. Cerca la voce per abbinare un'applicazione ("Associa app" / "Application").
-4. Scegli il file `.exe` del gioco.
-   - **MW4**: di solito `cod.exe` dentro la cartella del gioco in Steam
-     (per esempio `C:\Program Files (x86)\Steam\steamapps\common\...`).
-     Per esserne sicuro, avvia il gioco con `avvia_con_finestra.bat`: la finestra nera
-     scrive "Gioco riconosciuto: ... - nomefile.exe".
-5. Avvia il gioco: lo Stream Deck deve cambiare profilo da solo.
+## 3. Eliminare profili
+Nell'elenco **Profili nel software Stream Deck**: **Togli abbinamento** o **Elimina**.
+I profili eliminati finiscono in **Profili eliminati** e si ripristinano con un clic.
+Il profilo predefinito di Elgato non si può cancellare.
 
-## Profilo "Windows" (quello di base)
-Se l'abbinamento a Discord è un errore, toglilo dalle impostazioni del profilo
-"Windows". Un profilo senza abbinamento resta attivo quando nessun'altra app
-abbinata è aperta.
-
-## Nuovi giochi
-Se un giorno crei un profilo per un altro gioco, abbinalo allo stesso modo.
-Il tema grafico dello schermo piccolo è indipendente (cartella `temi`).
+## Per evitare conflitti con il software Elgato
+- **Un solo profilo per gioco.** Se due profili sono abbinati allo stesso `.exe`, Elgato ne
+  usa uno a caso. Cube Control toglie da solo i doppioni quando salvi.
+- **Il profilo principale senza abbinamenti** (vedi sopra).
+- **Abbina il gioco, non il launcher.** Star Citizen = `StarCitizen.exe`, non `RSI Launcher.exe`;
+  per Steam il `.exe` del gioco, non Steam.
+- **Togli i cambi di profilo automatici fatti a mano** nel software Elgato: azioni
+  "Cambia profilo" su tasti o timer, plugin che cambiano profilo da soli, multi-azioni con
+  cambi di profilo. Fanno a gara con gli Smart Profiles e il profilo "salta".
+- **Non modificare i profili nel software Elgato mentre Cube Control salva**: per un attimo
+  lo chiude e lo riapre. Aspetta che sia riaperto.
+- **Scorciatoie NVIDIA:** Alt+F1 (screenshot), Alt+F9 (registra), Alt+F10 (ultima clip),
+  Alt+Z (overlay) sono della NVIDIA App. Se un profilo o un plugin (per esempio "ShadowPlay")
+  le usa per altro, scegline di diverse.
+- **Se sposti o reinstalli un gioco** (altra cartella o libreria Steam) l'abbinamento punta
+  al vecchio percorso: risalvalo in Cube Control.
+- **Profili scaricati:** controlla che i tasti del profilo siano quelli che usi nel gioco;
+  se nel gioco li hai cambiati, adattali nel software Elgato.
+- Un profilo può anche aprire siti o programmi: scaricali dal Marketplace o da autori conosciuti.

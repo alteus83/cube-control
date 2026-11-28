@@ -6,7 +6,3 @@ exe = ["bg3.exe", "bg3_dx11.exe"]
 principale = "#c9a25c"
 sfondo = "#2b1a33"
 sfondo2 = "#070409"
-
-[streamdeck]
-tasti = [["MAPPA", "M"], ["INVENTARIO", "I"], ["DIARIO", "J"], ["INCANTESIMI", "K"], ["FINE TURNO", "Spazio"],
-         ["MODALITA TURNI", "Maiusc+Spazio"], ["SALVA RAPIDO", "F5"], ["CARICA RAPIDO", "F8"]]

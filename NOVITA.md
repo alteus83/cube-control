@@ -2,6 +2,17 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.7.0 - 28/11/2026
+- **Profilo principale (desktop)** in Impostazioni → Stream Deck: scegli il profilo che usi sul
+  desktop (per esempio "Windows") e premi **Imposta come principale**. Cube Control gli toglie
+  ogni abbinamento a programmi (come quello sbagliato a Discord), controlla che Elgato lo usi
+  davvero come preferito e impedisce di abbinarlo per sbaglio a un gioco.
+- Nuova sezione **Per evitare conflitti con il software Elgato**, nella scheda Stream Deck e in
+  `GUIDA_STREAMDECK.md` (guida riscritta).
+- La scheda **Controllo** verifica anche il profilo principale.
+- Tolto **Crea profilo** (e il relativo avviso): i profili si scaricano già fatti e si abbinano
+  dal menu a tendina.
+
 ## 1.6.0 - 28/11/2026
 - **Abbinamenti scelti da te:** in Impostazioni → Stream Deck, per ogni gioco un menu a tendina con tutti i profili; premi **Salva abbinamenti** e Cube Control li applica (il software Stream Deck si chiude e si riapre da solo un attimo). Se Cube Control non sa ancora dov'è il gioco, ti fa scegliere il file .exe.
 - I profili creati da Cube Control arrivano **senza abbinamento**: li abbini tu.

@@ -6,7 +6,3 @@ exe = ["diablo iv.exe"]
 principale = "#c8352a"
 sfondo = "#260807"
 sfondo2 = "#050303"
-
-[streamdeck]
-tasti = [["ABILITA 1", "1"], ["ABILITA 2", "2"], ["ABILITA 3", "3"], ["ABILITA 4", "4"], ["POZIONE", "Q"],
-         ["MAPPA", "Tab"], ["INVENTARIO", "I"], ["PERSONAGGIO", "C"], ["ABILITA", "A"], ["MISSIONI", "J"]]

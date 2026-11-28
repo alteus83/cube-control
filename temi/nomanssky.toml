@@ -6,6 +6,3 @@ exe = ["nms.exe"]
 principale = "#f38b2c"
 sfondo = "#0d2b33"
 sfondo2 = "#03080a"
-
-[streamdeck]
-tasti = [["INVENTARIO", "Tab"], ["SCANNER", "C"], ["VISORE", "F"], ["MENU RAPIDO", "X"]]

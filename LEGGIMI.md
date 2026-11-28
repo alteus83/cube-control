@@ -80,16 +80,17 @@ quali dati mostrare.
 ## Stream Deck
 
 I profili dello Stream Deck cambiano da soli con gli **Smart Profiles** del software
-Elgato: ogni profilo va abbinato al file `.exe` del suo gioco (vedi `GUIDA_STREAMDECK.md`).
-In Impostazioni → Stream Deck vedi quali giochi hanno un profilo e quali profili non sono
-ancora abbinati; con la spunta **Lavora in coppia** Cube Control avvia anche il software
-Stream Deck se non è aperto.
+Elgato: con un gioco abbinato in primo piano si usa il suo profilo, altrimenti il **profilo
+principale**. Tutto si organizza in **Impostazioni → Stream Deck**; la guida completa, con i
+consigli per evitare conflitti, è `GUIDA_STREAMDECK.md`. Con la spunta **Lavora in coppia**
+Cube Control avvia anche il software Stream Deck se non è aperto.
 
-**Profili nuovi:** per ogni gioco senza profilo c'è il pulsante **Crea profilo**: Cube Control
-prepara un profilo con i tasti utili del gioco (più Menu, Screenshot, Ultima clip, Registra e
-Overlay NVIDIA) e lo manda al software Stream Deck, dove confermi l'importazione. Il profilo
-arriva senza abbinamento. Quando giochi a qualcosa senza profilo arriva un avviso vicino
-all'orologio. I tasti si cambiano nel tema del gioco, nella sezione `[streamdeck]`.
+**Profilo principale (desktop):** scegli il profilo che usi sul desktop (per esempio
+"Windows") e premi **Imposta come principale**: Cube Control gli toglie ogni abbinamento a
+programmi, così Elgato lo usa sempre quando non stai giocando.
+
+**Profili dei giochi:** scaricali (meglio dal Marketplace Elgato, versione MK.2 da 15 tasti)
+e importali con un doppio clic nel software Stream Deck.
 
 **Abbinamenti:** per ogni gioco scegli dal menu a tendina quale profilo usare e premi **Salva
 abbinamenti** (il software Stream Deck si chiude e si riapre da solo un attimo). Se Cube Control

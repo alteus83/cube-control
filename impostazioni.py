@@ -176,6 +176,19 @@ class ApiImpostazioni:
         voci.append({"nome": "Monitor piccolo 800x600", "ok": piccolo,
                      "testo": "Trovato" if piccolo else "Non trovato: scegli il monitor giusto in Generale"})
         sd_inst = streamdeck.percorso_exe() is not None
+        if sd_inst:
+            prof = [p for p in streamdeck.profili() if p["nome"] != "Default Profile"]
+            pid = self._principale(prof)
+            p = next((x for x in prof if x["id"] == pid), None)
+            if p is None:
+                ok, testo = False, "Nessun profilo principale: sceglilo in Impostazioni → Stream Deck"
+            elif p["exe"]:
+                ok, testo = False, f'"{p["nome"]}" è abbinato a {p["exe"]}: toglilo con "Imposta come principale" (scheda Stream Deck)'
+            elif pid not in streamdeck.preferiti_elgato():
+                ok, testo = False, f'Selezionalo una volta nel software Stream Deck: ora Elgato preferisce un altro profilo'
+            else:
+                ok, testo = True, f'"{p["nome"]}", senza abbinamenti: è quello del desktop'
+            voci.append({"nome": "Profilo Stream Deck principale", "ok": ok, "testo": testo, "facoltativo": True})
         voci.append({"nome": "Software Stream Deck", "ok": sd_inst,
                      "testo": ("Installato" + (", aperto" if streamdeck.in_esecuzione() else ", chiuso")) if sd_inst
                      else "Non installato (serve solo se usi lo Stream Deck)", "facoltativo": True})
@@ -207,15 +220,51 @@ class ApiImpostazioni:
     def installa_aggiornamento(self):
         return self._menu.installa_aggiornamento()
 
+    def _principale(self, profili=None):
+        """Il profilo principale (desktop): quello scelto in Cube Control, altrimenti il preferito di Elgato."""
+        import streamdeck
+        profili = profili if profili is not None else [p for p in streamdeck.profili() if p["nome"] != "Default Profile"]
+        ids = {p["id"] for p in profili}
+        scelto = str(self._cfg.get("streamdeck", {}).get("principale", "") or "")
+        if scelto in ids:
+            return scelto
+        preferiti = streamdeck.preferiti_elgato() & ids
+        return next(iter(preferiti), None)
+
     def stato_streamdeck(self):
         import streamdeck
+        ab = streamdeck.abbinamenti()
+        principale = self._principale(ab["profili"])
+        p = next((x for x in ab["profili"] if x["id"] == principale), None)
         return {
             "installato": streamdeck.percorso_exe() is not None,
             "aperto": streamdeck.in_esecuzione(),
-            "abbinamenti": streamdeck.abbinamenti(),
+            "abbinamenti": ab,
             "eliminati": streamdeck.profili_eliminati(),
-            "senza_profilo": self._menu._senza_profilo,
+            "principale": {"id": principale, "nome": p["nome"] if p else None, "abbinato_a": p["exe"] if p else None,
+                           "preferito_elgato": bool(p and p["id"] in streamdeck.preferiti_elgato())},
         }
+
+    def imposta_principale(self, profilo_id):
+        """Rende un profilo il principale del desktop: niente abbinamenti a programmi."""
+        import streamdeck
+        p = next((x for x in streamdeck.profili() if x["id"] == profilo_id), None)
+        if not p:
+            return {"ok": False, "messaggio": "Profilo non trovato"}
+        try:
+            cambiato = streamdeck.imposta_principale(profilo_id)
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "messaggio": f"Modifica non riuscita: {e}"}
+        scrivi_config("streamdeck", "principale", json.dumps(profilo_id))
+        self._cfg.setdefault("streamdeck", {})["principale"] = profilo_id
+        testo = f'"{p["nome"]}" è il profilo principale del desktop'
+        if cambiato:
+            testo += f" (tolto l'abbinamento a {p['exe']})"
+        if profilo_id not in streamdeck.preferiti_elgato():
+            testo += (". Ultimo passo: nel software Stream Deck selezionalo una volta dall'elenco dei profili, "
+                      "così Elgato torna sempre a lui quando chiudi un gioco.")
+        print("Stream Deck:", testo)
+        return {"ok": True, "messaggio": testo}
 
     def _scegli_exe(self, gioco, suggeriti):
         """Finestra per scegliere il file .exe del gioco (quando Cube Control non l'ha ancora visto)."""
@@ -243,6 +292,9 @@ class ApiImpostazioni:
             exe = [str(x).lower() for x in ([altri] if isinstance(altri, str) else altri)] + [tema.stem.lower() + ".exe"]
             nome = str(dati.get("nome") or tema.stem)
             pid = s.get("profilo_id") or None
+            if pid and pid == self._principale():
+                return {"ok": False, "messaggio": f"Il profilo principale del desktop non si abbina a un gioco ({nome}): "
+                        "scegline un altro, oppure cambia prima il profilo principale"}
             percorso = None
             if pid:
                 attuale = profili.get(pid, {}).get("percorso_app") or ""
@@ -293,17 +345,7 @@ class ApiImpostazioni:
             return {"ok": False, "messaggio": f"Profilo non ripristinato: {e}"}
         return {"ok": True, "messaggio": "Profilo ripristinato nel software Stream Deck"}
 
-    def crea_profilo_streamdeck(self, nome_file_tema):
-        """Crea il profilo Stream Deck del gioco e lo manda al software Elgato da importare."""
-        import streamdeck
-        try:
-            r = streamdeck.crea_e_importa(nome_file_tema)
-        except Exception as e:  # noqa: BLE001
-            r = {"ok": False, "messaggio": f"Profilo non creato: {e}"}
-        print("Profilo Stream Deck:", r["messaggio"])
-        return r
 
-    # ---------- salvataggio
     def salva(self, nuovi):
         """nuovi = {"sezione.chiave": valore}. Restituisce cosa e' cambiato e se serve riavviare."""
         cambiati, riavvio = [], False
