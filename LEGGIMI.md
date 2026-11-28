@@ -85,6 +85,13 @@ In Impostazioni → Stream Deck vedi quali giochi hanno un profilo e quali profi
 ancora abbinati; con la spunta **Lavora in coppia** Cube Control avvia anche il software
 Stream Deck se non è aperto.
 
+**Profili nuovi:** per ogni gioco senza profilo c'è il pulsante **Crea profilo**: Cube Control
+prepara un profilo con i tasti utili del gioco (più Menu, Screenshot, Ultima clip, Registra e
+Overlay NVIDIA) e lo manda al software Stream Deck, dove confermi l'importazione. Se Cube
+Control ha già visto il gioco, il profilo arriva già abbinato. Quando giochi a qualcosa senza
+profilo arriva un avviso vicino all'orologio. I tasti si cambiano nel tema del gioco, nella
+sezione `[streamdeck]`.
+
 ---
 
 ## Se qualcosa non va
