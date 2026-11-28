@@ -51,6 +51,46 @@ IGNORA_DI_BASE = {
 }
 
 
+_JOB = None
+
+
+def _lega_a_cube_control(proc):
+    """
+    Mette PresentMon in un "Job" di Windows che si chiude insieme a Cube Control:
+    se Cube Control termina in qualsiasi modo (anche chiuso a forza), Windows chiude
+    anche PresentMon, che cosi' non resta mai aperto da solo.
+    """
+    global _JOB
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        if _JOB is None:
+            class LIMITI(ctypes.Structure):          # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+                _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                            ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                            ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                            ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                            ("SchedulingClass", wintypes.DWORD),
+                            ("IoInfo", ctypes.c_uint64 * 6),
+                            ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                            ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+            k32.CreateJobObjectW.restype = wintypes.HANDLE
+            job = k32.CreateJobObjectW(None, None)
+            info = LIMITI()
+            info.LimitFlags = 0x2000                   # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            k32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+            if not k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):
+                return
+            _JOB = job                                 # resta aperto finche' vive Cube Control
+        k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        k32.AssignProcessToJobObject(_JOB, int(proc._handle))
+    except Exception as e:  # noqa: BLE001
+        print("Avviso: PresentMon non legato a Cube Control:", e)
+
+
 def trova_presentmon():
     """Cerca PresentMon*.exe nella cartella "librerie" (prende il piu' recente)."""
     if not CARTELLA_LIBRERIE.exists():
@@ -77,6 +117,7 @@ class LettoreFPS:
         self._proc = None
         self._corrente = None
         self._thread = None
+        self._chiuso = False
         if self.exe is None:
             self.errore = "PresentMon non trovato (esegui installa.bat)"
         else:
@@ -108,6 +149,7 @@ class LettoreFPS:
         self._proc = subprocess.Popen(
             args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
             text=True, encoding="utf-8", errors="replace", creationflags=flags)
+        _lega_a_cube_control(self._proc)
 
         colonne = None
         ultime = deque(maxlen=6)     # righe non-dati (messaggi di errore), utili per capire
@@ -192,11 +234,23 @@ class LettoreFPS:
                 for n, f, k in sorted(self._candidati(), key=lambda c: -c[1]) if k >= MIN_FOTOGRAMMI]
 
     def chiudi(self):
+        if self._chiuso:
+            return
+        self._chiuso = True
         self._ferma.set()
         p = self._proc
         if p is not None and p.poll() is None:
             try:
                 p.terminate()
+                p.wait(timeout=3)
+            except Exception:  # noqa: BLE001
+                pass
+        # chiude anche la "sessione di registrazione" di Windows che PresentMon usava
+        if self.exe and sys.platform == "win32":
+            try:
+                subprocess.run([str(self.exe), "--terminate_existing_session", "--session_name", NOME_SESSIONE],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                               timeout=5, creationflags=CREATE_NO_WINDOW)
             except Exception:  # noqa: BLE001
                 pass
 

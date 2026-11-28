@@ -60,6 +60,7 @@ def ciclo_aggiornamento(finestra, cfg, demo, api):
     from sensori import LettoreSensori, SensoriDemo
 
     lettore = SensoriDemo() if demo else LettoreSensori(cfg)
+    api._lettore = lettore                      # per chiuderlo per bene all'uscita
     if not demo and lettore.errore:
         print("ATTENZIONE - sensori avanzati non disponibili:", lettore.errore)
         print("  Le temperature non verranno mostrate. Controlla di aver avviato")
@@ -88,7 +89,9 @@ def ciclo_aggiornamento(finestra, cfg, demo, api):
 
     if not demo and streamdeck.attivo(cfg):
         # aspetto un po': all'accensione del PC il software Elgato potrebbe partire da solo
-        threading.Timer(20, lambda: print(streamdeck.avvia_se_serve())).start()
+        timer = threading.Timer(20, lambda: print(streamdeck.avvia_se_serve()))
+        timer.daemon = True                     # non deve tenere aperto il programma alla chiusura
+        timer.start()
 
     rilevatore = RilevatoreGioco(cfg)
     ultimo_gioco = None
@@ -210,6 +213,33 @@ def gia_in_esecuzione(attesa=0):
         time.sleep(0.5)
 
 
+_chiusura = threading.Lock()
+
+
+def chiudi_tutto(api):
+    """La schermata e' chiusa: chiudo le Impostazioni, fermo PresentMon, sensori e icona, poi esco davvero."""
+    if not _chiusura.acquire(blocking=False):
+        return                                  # chiusura gia' in corso
+    print("Chiusura di Cube Control: fermo PresentMon e i sensori")
+    try:
+        if getattr(api, "_impostazioni", None) is not None:
+            api._impostazioni._chiudi_finestra()
+        if getattr(api, "_vassoio", None) is not None:
+            api._vassoio.ferma()
+        lettore = getattr(api, "_lettore", None)
+        if lettore is not None and hasattr(lettore, "chiudi"):
+            lettore.chiudi()
+    except Exception as e:  # noqa: BLE001
+        print("Errore durante la chiusura:", e)
+    print("Cube Control chiuso.")
+    try:
+        sys.stdout.flush()
+    except Exception:  # noqa: BLE001
+        pass
+    # esce subito anche se qualche parte (icona, timer, lettura dati) e' ancora in attesa
+    os._exit(0)
+
+
 def main():
     messaggi_su_file()
     parser = argparse.ArgumentParser(description="Cube Control")
@@ -290,7 +320,10 @@ def main():
                        if (s.x, s.y, s.width, s.height) == (schermo.x, schermo.y, schermo.width, schermo.height)), 0)
         api._collega(finestra, numero, pieno=True)
 
+    # chiudendo la schermata (X, Alt+F4, menu) si chiude tutto, anche le Impostazioni se aperte
+    finestra.events.closed += lambda: threading.Thread(target=chiudi_tutto, args=(api,), daemon=True).start()
     webview.start(ciclo_aggiornamento, (finestra, cfg, args.demo, api), debug=False)
+    chiudi_tutto(api)
 
 
 if __name__ == "__main__":

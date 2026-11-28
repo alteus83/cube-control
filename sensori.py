@@ -85,8 +85,9 @@ class LettoreSensori:
         if self.fps is not None:
             self.fps.chiudi()
         if self.computer is not None:
+            computer, self.computer = self.computer, None     # chiuso una volta sola
             try:
-                self.computer.Close()
+                computer.Close()
             except Exception:  # noqa: BLE001
                 pass
 

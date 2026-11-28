@@ -2,6 +2,11 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.5.1 - 28/11/2026
+- Alla chiusura si chiude **tutto**: PresentMon, la lettura dei sensori, l'icona vicino all'orologio e la finestra Impostazioni. Prima PresentMon (e a volte CubeControl.exe) restavano aperti.
+- PresentMon è legato a Cube Control: anche se Cube Control viene chiuso a forza (Gestione attività, aggiornamento), Windows chiude PresentMon insieme a lui.
+- Chiudendo la schermata (X, Alt+F4 o menu) si chiudono anche le Impostazioni, se aperte.
+
 ## 1.5.0 - 28/11/2026
 - **15 giochi nuovi** con il loro tema: Cyberpunk 2077, Baldur's Gate 3, GTA V, Red Dead Redemption 2, Battlefield 6, Apex Legends, Valorant, Counter-Strike 2, Minecraft, Forza Horizon 5, Flight Simulator, Helldivers 2, Diablo IV, The Witcher 3, No Man's Sky.
 - **Profili Stream Deck creati da Cube Control**: in Impostazioni → Stream Deck, "Crea profilo" prepara un profilo con i tasti utili del gioco (icone con il colore del gioco) e lo manda al software Elgato da importare. Se Cube Control ha già visto il gioco, il profilo arriva già abbinato.

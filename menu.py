@@ -52,6 +52,7 @@ class ApiMenu:
         self._fuori_barra = False
         self._aggiornamenti = None              # controllo versioni su GitHub, collegato da main.py
         self._sensori_ok = None                 # True/False appena arrivano i primi dati (per il Controllo)
+        self._lettore = None                    # lettore dei sensori, chiuso da main.chiudi_tutto
         self._senza_profilo = None              # ultimo gioco riconosciuto senza profilo Stream Deck
         self._avvisati = set()
 
