@@ -94,8 +94,8 @@ del software ufficiale Elgato, non con il codice.
    altrimenti propone "Riavvia ora" (nuovo processo con `--riavvio`, che aspetta il mutex).
    Stream Deck (`streamdeck.py`, `[streamdeck] coppia`): avvia StreamDeck.exe tramite
    explorer.exe (permessi normali), legge i profili ProfilesV3 in sola lettura, mostra gli
-   abbinamenti gioco/profilo e scrive in log il profilo del gioco riconosciuto. Non cambia
-   i profili: Elgato non lo permette senza un plugin.
+   abbinamenti gioco/profilo e scrive in log il profilo del gioco riconosciuto (le modifiche
+   ai profili sono al punto 5, dalla 1.6.0).
    Fatto anche l'aggiornamento automatico da GitHub (vedi "Versioni").
    Crea profilo TOLTO nella 1.7.0 (l'utente scarica profili migliori da Internet): niente
    profili_streamdeck.py ne' [streamdeck] tasti nei temi. Profilo principale (desktop):
