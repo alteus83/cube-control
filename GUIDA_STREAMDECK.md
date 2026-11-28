@@ -19,7 +19,8 @@ normale usa il **profilo principale**. Cube Control ti aiuta a organizzare tutto
    Stream Deck o marketplace.elgato.com). Prendi la versione per **Stream Deck MK.2 (15 tasti)**.
 2. **Doppio clic** sul file `.streamDeckProfile`: il software Stream Deck lo importa.
 3. In Cube Control, accanto al gioco, scegli il profilo dal menu a tendina e premi
-   **Salva abbinamenti**. Se Cube Control non sa ancora dov'è il gioco, ti fa scegliere il suo `.exe`.
+   **Salva abbinamenti**. Il file del gioco Cube Control lo trova da solo tra quelli installati con
+   Steam ed Epic; se non ci riesce te lo fa scegliere (va bene anche il collegamento sul desktop).
 
 Il software Stream Deck si chiude e si riapre da solo per un attimo: è normale.
 Prima di ogni modifica Cube Control fa una **copia di sicurezza** del profilo (cartella

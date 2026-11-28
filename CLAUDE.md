@@ -19,7 +19,7 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC
 (la vecchia copia in `alteus83/alteus83` è stata cancellata).
 
 ## Versioni
-- Versione in `versione.py` (ora **1.7.0**), mostrata solo nel menu del tasto destro
+- Versione in `versione.py` (ora **1.7.1**), mostrata solo nel menu del tasto destro
   accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
 - **A ogni rilascio (richiesta dell'utente, sempre):** aggiorna su GitHub la descrizione e
   le aggiunte: `README.md` (versione attuale, elenco funzioni, giochi), `LEGGIMI.md` (uso),
@@ -102,7 +102,10 @@ del software ufficiale Elgato, non con il codice.
    [streamdeck] principale in config.toml, altrimenti il preferito di Elgato letto dal registro
    (HKCU\Software\Elgato Systems GmbH\StreamDeck\Devices: QVariant Qt, byte salvati come
    UTF-16LE con dentro testi UTF-16BE, chiave ESDProfilesPreferred; SOLA LETTURA).
-   imposta_principale toglie AppIdentifier; il principale non si abbina ai giochi.
+   imposta_principale toglie AppIdentifier solo se e' un .exe ("*" di Elgato resta); il principale
+   non si abbina ai giochi. Percorso del gioco per gli abbinamenti: profilo attuale ->
+   giochi_visti.json -> installati.py (librerie Steam da libraryfolders.vdf + appmanifest, Epic da
+   ProgramData\Epic\...\Manifests) -> finestra di scelta che accetta .exe/.lnk/.url (steam://, Epic).
    Temi: 24 giochi (15 aggiunti il 28/11/2026).
    Chiusura: main.chiudi_tutto (chiude Impostazioni, icona, sensori, PresentMon con
    --terminate_existing_session, poi os._exit); PresentMon in un Job Windows con

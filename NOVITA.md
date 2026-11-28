@@ -2,6 +2,14 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.7.1 - 28/11/2026
+- **Abbinamenti più facili:** Cube Control trova da solo il file del gioco tra quelli installati
+  con **Steam** (tutte le librerie, anche su altri dischi) ed **Epic**. Se proprio deve chiederlo,
+  accetta anche i **collegamenti del desktop** (quelli di Steam ed Epic e i .lnk).
+- Percorsi dei giochi scritti con le maiuscole giuste.
+- Il profilo principale con abbinamento "*" (impostato dal software Elgato) non viene più modificato.
+- Fortnite: abbinato al gioco vero (FortniteClient-Win64-Shipping), non al launcher; MW4: aggiunto sp26-cod.exe.
+
 ## 1.7.0 - 28/11/2026
 - **Profilo principale (desktop)** in Impostazioni → Stream Deck: scegli il profilo che usi sul
   desktop (per esempio "Windows") e premi **Imposta come principale**. Cube Control gli toglie

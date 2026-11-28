@@ -271,10 +271,14 @@ class ApiImpostazioni:
         import webview
         tipo = getattr(getattr(webview, "FileDialog", None), "OPEN", None) or webview.OPEN_DIALOG
         scelta = self._finestra.create_file_dialog(
-            tipo, allow_multiple=False, file_types=(f"{gioco} ({' '.join(suggeriti)})", "Programmi (*.exe)"))
+            tipo, allow_multiple=False,
+            file_types=("Giochi e collegamenti del desktop (*.exe;*.lnk;*.url)", "Tutti i file (*.*)"))
         if not scelta:
             return None
-        return scelta[0] if isinstance(scelta, (list, tuple)) else scelta
+        scelta = scelta[0] if isinstance(scelta, (list, tuple)) else scelta
+        # anche i collegamenti del desktop (Steam, Epic, .lnk): risalgo al vero .exe del gioco
+        from installati import da_collegamento
+        return da_collegamento(scelta, suggeriti) or ""
 
     def applica_abbinamenti(self, scelte):
         """scelte = [{"file": tema, "profilo_id": id o null}] -> modifica i profili Elgato (con copia di sicurezza)."""
@@ -300,7 +304,16 @@ class ApiImpostazioni:
                 attuale = profili.get(pid, {}).get("percorso_app") or ""
                 if Path(attuale).name.lower() in exe:
                     percorso = attuale                   # il profilo e' gia' abbinato a questo gioco
-                percorso = percorso or streamdeck.percorso_visto(exe) or self._scegli_exe(nome, exe)
+                if not percorso:
+                    percorso = streamdeck.percorso_visto(exe)
+                if not percorso:                     # cerco tra i giochi installati con Steam ed Epic
+                    from installati import trova_exe
+                    percorso = trova_exe(exe, nome)
+                if not percorso:
+                    percorso = self._scegli_exe(nome, exe)
+                    if percorso == "":
+                        return {"ok": False, "messaggio": f"Non riesco a trovare il gioco {nome} da quel file: "
+                                "scegli il .exe nella cartella del gioco (per Steam: ...\\steamapps\\common\\...)"}
                 if not percorso:
                     return {"ok": False, "messaggio": f"Abbinamento di {nome} annullato: non hai scelto il file del gioco"}
                 streamdeck.ricorda_gioco(Path(percorso).name, percorso)

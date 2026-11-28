@@ -93,8 +93,9 @@ programmi, così Elgato lo usa sempre quando non stai giocando.
 e importali con un doppio clic nel software Stream Deck.
 
 **Abbinamenti:** per ogni gioco scegli dal menu a tendina quale profilo usare e premi **Salva
-abbinamenti** (il software Stream Deck si chiude e si riapre da solo un attimo). Se Cube Control
-non sa ancora dov'è il gioco, ti fa scegliere il suo file `.exe`. Sotto trovi tutti i profili
+abbinamenti** (il software Stream Deck si chiude e si riapre da solo un attimo). Il file del gioco
+Cube Control lo trova da solo tra quelli installati con Steam ed Epic; se non ci riesce te lo fa
+scegliere, e puoi indicare anche il collegamento del gioco sul desktop. Sotto trovi tutti i profili
 con **Togli abbinamento** ed **Elimina**: prima di ogni modifica Cube Control fa una copia di
 sicurezza, e i profili eliminati si ripristinano con un clic.
 

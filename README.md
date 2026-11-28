@@ -6,7 +6,7 @@ da 5" (800x600), con una grafica in stile AIDA64 ma **senza AIDA64**. Quando par
 gioco cambia da solo schermata, con un tema diverso per ogni gioco, e lavora in coppia
 con lo **Stream Deck**.
 
-**Versione attuale: 1.7.0** · [Scarica l'installatore](https://github.com/alteus83/cube-control/releases/latest) · [Novità](NOVITA.md)
+**Versione attuale: 1.7.1** · [Scarica l'installatore](https://github.com/alteus83/cube-control/releases/latest) · [Novità](NOVITA.md)
 
 ## Cosa fa
 - **Schermata desktop** in stile AIDA64: CPU e GPU (clock, tensione, temperature), grafici
@@ -21,7 +21,7 @@ con lo **Stream Deck**.
   provano per 15 secondi dalle Impostazioni.
 - **FPS** con PresentMon, senza bisogno di RTSS.
 - **Stream Deck**: profilo principale per il desktop, abbinamenti gioco/profilo scelti da te da
-  un menu a tendina, eliminazione e ripristino dei profili (con copia di sicurezza), consigli
+  un menu a tendina (il gioco lo trova da solo tra quelli installati con Steam ed Epic), eliminazione e ripristino dei profili (con copia di sicurezza), consigli
   per evitare conflitti con il software Elgato.
 - **Impostazioni** in una finestra con schede, e scheda **Controllo** che dice se è tutto pronto.
 - **Installatore** guidato (anche il driver PawnIO per le temperature), **avvio con Windows**,

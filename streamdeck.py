@@ -188,8 +188,10 @@ def imposta_principale(pid):
     """
     cartella = _cartella_profilo(pid)
     dati = json.loads((cartella / "manifest.json").read_text(encoding="utf-8-sig"))
-    if not dati.get("AppIdentifier"):
-        return False                                 # gia' senza abbinamento: niente da cambiare
+    app = str(dati.get("AppIdentifier") or "")
+    if not app.lower().endswith(".exe"):
+        # nessun abbinamento, oppure "*" (impostato dal software Elgato: va lasciato com'e')
+        return False
 
     def lavoro():
         d = json.loads((cartella / "manifest.json").read_text(encoding="utf-8-sig"))
