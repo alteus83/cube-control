@@ -53,8 +53,157 @@ def avvia_se_serve():
     return "Stream Deck: avviato"
 
 
+# ------------------------------------------------------------------ modifiche ai profili
+# Il software Elgato riscrive i suoi file mentre e' aperto: per cambiare un profilo lo
+# chiudo, faccio la modifica (dopo una copia di sicurezza) e lo riapro.
+
+def _cartella_profilo(pid):
+    base = CARTELLA_PROFILI / "ProfilesV3"
+    f = (base / str(pid)).resolve()
+    if f.parent != base.resolve() or not f.name.lower().endswith(".sdprofile") or not f.is_dir():
+        raise ValueError("profilo non trovato")
+    return f
+
+
+def _cartella_copie():
+    from percorsi import BASE
+    c = BASE / "copie_streamdeck"
+    c.mkdir(exist_ok=True)
+    return c
+
+
+def _copia_sicurezza(cartella, motivo):
+    import shutil
+    import time
+    nome = json.loads((cartella / "manifest.json").read_text(encoding="utf-8-sig")).get("Name", "profilo")
+    pulito = "".join(ch if ch.isalnum() or ch in " -_()" else "_" for ch in nome)[:40].strip()
+    base = _cartella_copie() / f"{time.strftime('%Y%m%d-%H%M%S')} {motivo} - {pulito}"
+    contenitore, n = base, 2
+    while contenitore.exists():                      # due copie nello stesso secondo: nome diverso
+        contenitore = base.with_name(f"{base.name} ({n})")
+        n += 1
+    dest = contenitore / cartella.name
+    shutil.copytree(cartella, dest)
+    return dest
+
+
+def _chiudi_elgato():
+    """Chiude il software Stream Deck. Restituisce True se era aperto."""
+    import time
+    if not in_esecuzione():
+        return False
+    flags = 0x08000000
+    subprocess.run(["taskkill", "/IM", "StreamDeck.exe"], capture_output=True, creationflags=flags)
+    for _ in range(20):                              # aspetto fino a 5 secondi che si chiuda da solo
+        if not in_esecuzione():
+            break
+        time.sleep(0.25)
+    else:
+        subprocess.run(["taskkill", "/F", "/IM", "StreamDeck.exe"], capture_output=True, creationflags=flags)
+        time.sleep(1)
+    time.sleep(0.5)
+    return True
+
+
+def _con_elgato_chiuso(lavoro):
+    """Esegue lavoro() con il software Stream Deck chiuso, poi lo riapre (se era aperto)."""
+    era_aperto = _chiudi_elgato()
+    try:
+        return lavoro()
+    finally:
+        if era_aperto:
+            avvia_se_serve()
+
+
+def _scrivi_manifest(cartella, dati):
+    (cartella / "manifest.json").write_text(json.dumps(dati, ensure_ascii=False, separators=(",", ":")),
+                                            encoding="utf-8")
+
+
+def applica_abbinamenti(scelte):
+    """
+    scelte = [{"exe_gioco": [...nomi .exe del gioco...], "profilo": id cartella o None, "percorso": percorso exe}]
+    Per ogni gioco: toglie il gioco dai profili a cui era abbinato e, se scelto, lo abbina al profilo.
+    Tutto in una volta sola (il software Elgato si chiude e si riapre una volta).
+    """
+    def lavoro():
+        cambiati = []
+        base = CARTELLA_PROFILI / "ProfilesV3"
+        manifest = {}
+        for m in base.glob("*.sdProfile/manifest.json"):
+            try:
+                manifest[m.parent] = json.loads(m.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                continue
+        toccati = set()
+        for s in scelte:
+            nomi = {e.lower() for e in s["exe_gioco"]}
+            for cartella, d in manifest.items():               # tolgo i vecchi abbinamenti del gioco
+                app = d.get("AppIdentifier") or ""
+                if Path(app).name.lower() in nomi and cartella.name != s.get("profilo"):
+                    d.pop("AppIdentifier", None)
+                    toccati.add(cartella)
+            if s.get("profilo"):
+                cartella = _cartella_profilo(s["profilo"])
+                if (manifest[cartella].get("AppIdentifier") or "") != s["percorso"]:
+                    manifest[cartella]["AppIdentifier"] = s["percorso"]
+                    toccati.add(cartella)
+        for cartella in toccati:
+            _copia_sicurezza(cartella, "prima-di-abbinare")
+            _scrivi_manifest(cartella, manifest[cartella])
+            cambiati.append(manifest[cartella].get("Name", cartella.name))
+        return cambiati
+    return _con_elgato_chiuso(lavoro)
+
+
+def elimina_profilo(pid):
+    """Sposta il profilo nella cartella delle copie di sicurezza (si puo' ripristinare)."""
+    import shutil
+    cartella = _cartella_profilo(pid)
+    dati = json.loads((cartella / "manifest.json").read_text(encoding="utf-8-sig"))
+    if dati.get("Name") == "Default Profile":
+        raise ValueError("il profilo predefinito di Elgato non si puo' cancellare")
+
+    def lavoro():
+        dest = _copia_sicurezza(cartella, "eliminato")
+        shutil.rmtree(cartella)
+        return str(dest.parent)
+    return _con_elgato_chiuso(lavoro)
+
+
+def profili_eliminati():
+    """Copie dei profili cancellati, dalla piu' recente: [{'id', 'nome'}]."""
+    risultato = []
+    c = _cartella_copie()
+    for d in sorted(c.iterdir(), reverse=True):
+        if d.is_dir() and " eliminato - " in d.name:
+            prof = next(d.glob("*.sdProfile"), None)
+            if prof:
+                risultato.append({"id": d.name, "nome": d.name.split(" eliminato - ", 1)[1],
+                                  "quando": f"{d.name[6:8]}/{d.name[4:6]} {d.name[9:11]}:{d.name[11:13]}"})
+    return risultato
+
+
+def ripristina_profilo(id_copia):
+    """Rimette un profilo cancellato nel software Stream Deck."""
+    import shutil
+    copia = (_cartella_copie() / str(id_copia)).resolve()
+    if copia.parent != _cartella_copie().resolve() or not copia.is_dir():
+        raise ValueError("copia non trovata")
+    prof = next(copia.glob("*.sdProfile"), None)
+    dest = CARTELLA_PROFILI / "ProfilesV3" / prof.name
+
+    def lavoro():
+        if dest.exists():
+            raise ValueError("il profilo e' gia' presente")
+        shutil.copytree(prof, dest)
+        shutil.rmtree(copia)                         # ripristinato: la copia non serve piu'
+        return True
+    return _con_elgato_chiuso(lavoro)
+
+
 def profili():
-    """Elenco dei profili: [{'nome', 'exe' (minuscolo o None), 'percorso_app'}]."""
+    """Elenco dei profili: [{'id', 'nome', 'exe' (minuscolo o None), 'percorso_app'}]."""
     elenco = []
     for cartella in ("ProfilesV3", "ProfilesV2"):
         base = CARTELLA_PROFILI / cartella
@@ -67,7 +216,8 @@ def profili():
                 continue
             app = dati.get("AppIdentifier") or ""
             exe = Path(app).name.lower() if app.lower().endswith(".exe") else None
-            elenco.append({"nome": dati.get("Name") or "(senza nome)", "exe": exe, "percorso_app": app or None})
+            elenco.append({"id": m.parent.name, "nome": dati.get("Name") or "(senza nome)", "exe": exe,
+                           "percorso_app": app or None, "dispositivo": (dati.get("Device") or {}).get("Model")})
         if elenco:
             break                           # se ci sono i profili V3 non guardo i vecchi V2
     return sorted(elenco, key=lambda p: p["nome"].lower())
@@ -103,8 +253,8 @@ def crea_e_importa(nome_file_tema):
         return {"ok": False, "messaggio": "Tasti non validi nel tema: " + "; ".join(errori)}
     altri = dati.get("exe", [])
     elenco_exe = ([altri] if isinstance(altri, str) else list(altri)) + [tema.stem + ".exe"]
-    percorso = percorso_visto(elenco_exe)
-    contenuto = crea_profilo(nome, tasti, (dati.get("colori") or {}).get("principale"), percorso)
+    # il profilo arriva SENZA abbinamento: lo abbini tu dalla scheda Stream Deck (scelta dell'utente)
+    contenuto = crea_profilo(nome, tasti, (dati.get("colori") or {}).get("principale"), None)
     cartella = BASE / "profili_streamdeck"
     cartella.mkdir(exist_ok=True)
     file = cartella / f"{tema.stem}.streamDeckProfile"
@@ -155,26 +305,18 @@ def percorso_visto(elenco_exe):
 
 
 def abbinamenti():
-    """Per ogni gioco con un tema: quale profilo Stream Deck ha (o None)."""
+    """
+    Per il pannello Impostazioni:
+      giochi  = [{'gioco', 'file', 'exe' (lista), 'profilo' (nome o None), 'profilo_id', 'tasti', 'visto'}]
+      profili = [{'id', 'nome', 'exe', 'percorso_app'}]  (tutti, tranne il "Default Profile")
+    """
     from temi import elenco_temi
-    elenco = profili()
-    righe = []
-    usati = set()
+    elenco = [p for p in profili() if p["nome"] != "Default Profile"]
+    giochi = []
     for t in elenco_temi():
-        profilo = None
-        for exe in t["exe"]:
-            profilo = profilo_per_exe(exe, elenco)
-            if profilo:
-                usati.add(profilo)
-                break
-        righe.append({"gioco": t["nome"], "profilo": profilo, "file": t["file"],
-                      "tasti": t.get("tasti", 0), "visto": percorso_visto(t["exe"]) is not None})
-    # profili abbinati a programmi che non hanno un tema
-    for p in elenco:
-        if p["exe"] and p["nome"] not in usati:
-            righe.append({"gioco": f"({p['exe']})", "profilo": p["nome"]})
-    # profili che esistono ma non sono abbinati a nessun programma
-    for p in elenco:
-        if not p["exe"] and p["nome"] != "Default Profile":
-            righe.append({"gioco": "(nessun gioco abbinato)", "profilo": p["nome"], "da_abbinare": True})
-    return righe
+        trovato = next((p for p in elenco if p["exe"] and p["exe"] in t["exe"]), None)
+        giochi.append({"gioco": t["nome"], "file": t["file"], "exe": t["exe"],
+                       "profilo": trovato["nome"] if trovato else None,
+                       "profilo_id": trovato["id"] if trovato else None,
+                       "tasti": t.get("tasti", 0), "visto": percorso_visto(t["exe"]) is not None})
+    return {"giochi": giochi, "profili": elenco}

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import threading
 import tomllib
+from pathlib import Path
 
 from menu import FILE_CONFIG, scrivi_config
 from percorsi import BASE
@@ -212,8 +213,85 @@ class ApiImpostazioni:
             "installato": streamdeck.percorso_exe() is not None,
             "aperto": streamdeck.in_esecuzione(),
             "abbinamenti": streamdeck.abbinamenti(),
+            "eliminati": streamdeck.profili_eliminati(),
             "senza_profilo": self._menu._senza_profilo,
         }
+
+    def _scegli_exe(self, gioco, suggeriti):
+        """Finestra per scegliere il file .exe del gioco (quando Cube Control non l'ha ancora visto)."""
+        import webview
+        tipo = getattr(getattr(webview, "FileDialog", None), "OPEN", None) or webview.OPEN_DIALOG
+        scelta = self._finestra.create_file_dialog(
+            tipo, allow_multiple=False, file_types=(f"{gioco} ({' '.join(suggeriti)})", "Programmi (*.exe)"))
+        if not scelta:
+            return None
+        return scelta[0] if isinstance(scelta, (list, tuple)) else scelta
+
+    def applica_abbinamenti(self, scelte):
+        """scelte = [{"file": tema, "profilo_id": id o null}] -> modifica i profili Elgato (con copia di sicurezza)."""
+        import tomllib
+        import streamdeck
+        profili = {p["id"]: p for p in streamdeck.profili()}
+        da_fare = []
+        for s in scelte:
+            tema = BASE / "temi" / str(s["file"])
+            try:
+                dati = tomllib.loads(tema.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                continue
+            altri = dati.get("exe", [])
+            exe = [str(x).lower() for x in ([altri] if isinstance(altri, str) else altri)] + [tema.stem.lower() + ".exe"]
+            nome = str(dati.get("nome") or tema.stem)
+            pid = s.get("profilo_id") or None
+            percorso = None
+            if pid:
+                attuale = profili.get(pid, {}).get("percorso_app") or ""
+                if Path(attuale).name.lower() in exe:
+                    percorso = attuale                   # il profilo e' gia' abbinato a questo gioco
+                percorso = percorso or streamdeck.percorso_visto(exe) or self._scegli_exe(nome, exe)
+                if not percorso:
+                    return {"ok": False, "messaggio": f"Abbinamento di {nome} annullato: non hai scelto il file del gioco"}
+                streamdeck.ricorda_gioco(Path(percorso).name, percorso)
+                exe.append(Path(percorso).name.lower())
+            da_fare.append({"exe_gioco": exe, "profilo": pid, "percorso": percorso})
+        if not da_fare:
+            return {"ok": True, "messaggio": "Nessun cambiamento"}
+        try:
+            cambiati = streamdeck.applica_abbinamenti(da_fare)
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "messaggio": f"Modifica non riuscita: {e}"}
+        print("Profili Stream Deck modificati:", ", ".join(cambiati) or "nessuno")
+        return {"ok": True, "messaggio": "Abbinamenti salvati" + (f" ({', '.join(cambiati)})" if cambiati else "")
+                + ". Il software Stream Deck e' stato riaperto."}
+
+    def togli_abbinamento(self, profilo_id):
+        """Toglie l'abbinamento di un profilo (per esempio "Windows" abbinato per errore a Discord)."""
+        import streamdeck
+        p = next((x for x in streamdeck.profili() if x["id"] == profilo_id), None)
+        if not p or not p["exe"]:
+            return {"ok": False, "messaggio": "Il profilo non è abbinato a nessun programma"}
+        try:
+            streamdeck.applica_abbinamenti([{"exe_gioco": [p["exe"]], "profilo": None, "percorso": None}])
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "messaggio": f"Modifica non riuscita: {e}"}
+        return {"ok": True, "messaggio": f'Tolto l\'abbinamento di "{p["nome"]}" a {p["exe"]}'}
+
+    def elimina_profilo(self, profilo_id):
+        import streamdeck
+        try:
+            cartella = streamdeck.elimina_profilo(profilo_id)
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "messaggio": f"Profilo non eliminato: {e}"}
+        print("Profilo Stream Deck eliminato, copia in:", cartella)
+        return {"ok": True, "messaggio": "Profilo eliminato. Se ti serve ancora, lo ritrovi in \"Profili eliminati\"."}
+
+    def ripristina_profilo(self, id_copia):
+        import streamdeck
+        try:
+            streamdeck.ripristina_profilo(id_copia)
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "messaggio": f"Profilo non ripristinato: {e}"}
+        return {"ok": True, "messaggio": "Profilo ripristinato nel software Stream Deck"}
 
     def crea_profilo_streamdeck(self, nome_file_tema):
         """Crea il profilo Stream Deck del gioco e lo manda al software Elgato da importare."""

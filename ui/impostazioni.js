@@ -110,26 +110,100 @@ function mostraStreamDeck(sd) {
   }
   const corpo = $("#sd-tabella");
   corpo.innerHTML = "";
-  sd.abbinamenti.forEach(r => {
+  const ab = sd.abbinamenti;
+  sceltePrima = {};
+  ab.giochi.forEach(r => {
     const tr = document.createElement("tr");
     const g = document.createElement("td"); g.textContent = r.gioco;
-    if (r.da_abbinare) g.className = "no";
     const p = document.createElement("td");
-    p.textContent = r.profilo || "nessun profilo";
-    p.className = r.da_abbinare ? "da" : (r.profilo ? "si" : "no");
-    if (r.da_abbinare) p.title = "Profilo da abbinare a un gioco nel software Stream Deck";
+    const sel = document.createElement("select");
+    sel.dataset.file = r.file;
+    sel.innerHTML = '<option value="">— nessun profilo —</option>';
+    ab.profili.forEach(pr => {
+      const o = document.createElement("option");
+      o.value = pr.id;
+      o.textContent = pr.nome + (pr.exe && pr.id !== r.profilo_id ? `  (ora su ${pr.exe})` : "");
+      sel.appendChild(o);
+    });
+    sel.value = r.profilo_id || "";
+    sceltePrima[r.file] = sel.value;
+    sel.disabled = !sd.installato;
+    sel.onchange = () => {
+      sel.classList.toggle("cambiato", sel.value !== sceltePrima[r.file]);
+      $("#sd-salva").disabled = !document.querySelector("#sd-tabella select.cambiato");
+    };
+    p.appendChild(sel);
     const a = document.createElement("td"); a.className = "azione";
-    if (!r.profilo && r.file && sd.installato) {
+    if (r.file && sd.installato) {
       const b = document.createElement("button");
       b.textContent = "Crea profilo";
-      b.title = (r.tasti ? `${r.tasti} tasti del gioco` : "Solo i tasti comuni") + " + menu, screenshot e registrazione NVIDIA" +
-                (r.visto ? " · verrà già abbinato al gioco" : " · da abbinare nel software Elgato");
+      b.title = (r.tasti ? `${r.tasti} tasti del gioco` : "Solo i tasti comuni") + " + menu, screenshot e registrazione NVIDIA";
       b.onclick = () => creaProfilo(r.file, b);
       a.appendChild(b);
     }
     tr.append(g, p, a); corpo.appendChild(tr);
   });
+  $("#sd-salva").disabled = true;
+
+  // tutti i profili del software Stream Deck
+  const lista = $("#sd-profili");
+  lista.innerHTML = "";
+  ab.profili.forEach(pr => {
+    const tr = document.createElement("tr");
+    const n = document.createElement("td"); n.textContent = pr.nome;
+    const app = document.createElement("td");
+    app.textContent = pr.exe || "nessun programma"; app.className = pr.exe ? "si" : "no";
+    const a = document.createElement("td"); a.className = "azione";
+    if (pr.exe) a.appendChild(bottone("Togli abbinamento", async () => {
+      if (!confirm(`Togliere l'abbinamento di "${pr.nome}" a ${pr.exe}?\nIl software Stream Deck si chiude e si riapre un attimo.`)) return;
+      esito(await pywebview.api.togli_abbinamento(pr.id));
+    }));
+    a.appendChild(bottone("Elimina", async () => {
+      if (!confirm(`Eliminare il profilo "${pr.nome}"?\n\nNon è definitivo: lo ritrovi in "Profili eliminati" e puoi ripristinarlo.\nIl software Stream Deck si chiude e si riapre un attimo.`)) return;
+      esito(await pywebview.api.elimina_profilo(pr.id));
+    }, "rosso"));
+    tr.append(n, app, a); lista.appendChild(tr);
+  });
+
+  // profili eliminati (copie di sicurezza)
+  const el = $("#sd-eliminati");
+  el.innerHTML = "";
+  $("#sd-eliminati-box").hidden = !sd.eliminati.length;
+  sd.eliminati.forEach(c => {
+    const tr = document.createElement("tr");
+    const n = document.createElement("td"); n.textContent = c.nome;
+    const q = document.createElement("td"); q.textContent = "eliminato il " + c.quando; q.className = "no";
+    const a = document.createElement("td"); a.className = "azione";
+    a.appendChild(bottone("Ripristina", async () => esito(await pywebview.api.ripristina_profilo(c.id))));
+    tr.append(n, q, a); el.appendChild(tr);
+  });
 }
+
+let sceltePrima = {};
+function bottone(testo, azione, classe = "") {
+  const b = document.createElement("button");
+  b.textContent = testo; if (classe) b.className = classe;
+  b.onclick = async () => {
+    document.querySelectorAll("#streamdeck button").forEach(x => x.disabled = true);
+    messaggio("Attendi: modifico i profili del software Stream Deck...");
+    try { await azione(); } finally { aggiornaStreamDeck(); }
+  };
+  return b;
+}
+function esito(r) {
+  messaggio(r.messaggio, r.ok ? "ok" : "errore");
+  $("#sd-esito").textContent = r.messaggio; $("#sd-esito").hidden = false;
+}
+$("#sd-salva").onclick = async () => {
+  const scelte = [...document.querySelectorAll("#sd-tabella select.cambiato")]
+    .map(s => ({ file: s.dataset.file, profilo_id: s.value || null }));
+  if (!scelte.length) return;
+  if (!confirm(`Salvo ${scelte.length} abbinament${scelte.length === 1 ? "o" : "i"}?\nIl software Stream Deck si chiude e si riapre un attimo.`)) return;
+  $("#sd-salva").disabled = true;
+  messaggio("Attendi: modifico i profili del software Stream Deck...");
+  esito(await pywebview.api.applica_abbinamenti(scelte));
+  aggiornaStreamDeck();
+};
 
 async function creaProfilo(file, bottone) {
   bottone.disabled = true; bottone.textContent = "Creo...";

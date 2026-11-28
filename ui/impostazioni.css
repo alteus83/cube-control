@@ -111,3 +111,8 @@ td.azione button { background: #1a2654; color: var(--testo); border: 1px solid v
 td.azione button:hover { border-color: var(--blu); }
 td.azione button:disabled { opacity: .7; cursor: default; }
 #sd-avviso .azioni { margin-top: 10px; }
+#sd-tabella select { width: 100%; padding: 4px 8px; font-size: 13.5px; }
+#sd-tabella select.cambiato { border-color: #ffb347; outline: 1px solid #ffb347; }
+td.azione button + button { margin-left: 6px; }
+td.azione button.rosso { color: #ff8a92; }
+td.azione button.rosso:hover { border-color: #ff5560; }

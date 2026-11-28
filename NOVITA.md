@@ -2,6 +2,12 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.6.0 - 28/11/2026
+- **Abbinamenti scelti da te:** in Impostazioni → Stream Deck, per ogni gioco un menu a tendina con tutti i profili; premi **Salva abbinamenti** e Cube Control li applica (il software Stream Deck si chiude e si riapre da solo un attimo). Se Cube Control non sa ancora dov'è il gioco, ti fa scegliere il file .exe.
+- I profili creati da Cube Control arrivano **senza abbinamento**: li abbini tu.
+- Elenco di **tutti i profili** del software Stream Deck, con **Togli abbinamento** ed **Elimina**.
+- **Copia di sicurezza** prima di ogni modifica; i profili eliminati si **ripristinano** con un clic.
+
 ## 1.5.1 - 28/11/2026
 - Alla chiusura si chiude **tutto**: PresentMon, la lettura dei sensori, l'icona vicino all'orologio e la finestra Impostazioni. Prima PresentMon (e a volte CubeControl.exe) restavano aperti.
 - PresentMon è legato a Cube Control: anche se Cube Control viene chiuso a forza (Gestione attività, aggiornamento), Windows chiude PresentMon insieme a lui.

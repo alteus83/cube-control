@@ -19,7 +19,7 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC
 (la vecchia copia in `alteus83/alteus83` è stata cancellata).
 
 ## Versioni
-- Versione in `versione.py` (ora **1.5.1**), mostrata solo nel menu del tasto destro
+- Versione in `versione.py` (ora **1.6.0**), mostrata solo nel menu del tasto destro
   accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
 - A ogni rilascio: aumenta la versione, scrivi le novità in `NOVITA.md` (sezione
   `## X.Y.Z`, diventa il testo della Release), poi carica l'etichetta git `vX.Y.Z`.
@@ -106,7 +106,12 @@ del software ufficiale Elgato, non con il codice.
    KILL_ON_JOB_CLOSE (fps._lega_a_cube_control): muore anche se Cube Control e' ucciso.
 5. Fatta: `GUIDA_STREAMDECK.md`. Si abbina solo dove esiste un profilo. Profili letti
    da `%APPDATA%\Elgato\StreamDeck\ProfilesV3`: Star Citizen (abbinato), MW4 (da abbinare),
-   Windows (abbinato per errore a Discord.exe). Non modificare i file Elgato a mano.
+   Windows (abbinato per errore a Discord.exe).
+   Dalla 1.6.0 (decisione dell'utente) Cube Control MODIFICA i profili Elgato: abbina/toglie
+   (AppIdentifier nel manifest.json di ProfilesV3), elimina, ripristina. Sempre con il software
+   Stream Deck chiuso (streamdeck._con_elgato_chiuso, poi riaperto) e copia di sicurezza in
+   copie_streamdeck/ (eliminati = spostati li'). I profili creati arrivano SENZA abbinamento.
+   Il "Default Profile" non si cancella.
 
 ## Decisioni già prese dall'utente
 - Niente AIDA64, niente RTSS obbligatorio, **niente comandi touch**.
