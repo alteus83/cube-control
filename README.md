@@ -3,14 +3,31 @@ Programma di lettura dei sensori in Windows.
 
 Mostra i dati del PC (CPU, GPU, RAM, VRAM, temperature, FPS) su un monitor piccolo
 da 5" (800x600), con una grafica in stile AIDA64 ma **senza AIDA64**. Quando parte un
-gioco cambia da solo schermata, con un tema diverso per ogni gioco.
+gioco cambia da solo schermata, con un tema diverso per ogni gioco, e lavora in coppia
+con lo **Stream Deck**.
 
-- Riconosce il gioco in automatico, da qualsiasi launcher (Steam, Epic, GOG, Xbox...).
-- FPS letti con PresentMon, senza bisogno di RTSS.
-- Temi per gioco nella cartella `temi`: colori, immagine di sfondo, dati da mostrare.
-- `CubeControl.exe` senza finestra nera, avvio automatico con Windows.
-- Menu con il tasto destro sulla schermata.
+**Versione attuale: 1.6.0** · [Scarica l'installatore](https://github.com/alteus83/cube-control/releases/latest) · [Novità](NOVITA.md)
 
-**Scarica:** l'installatore `CubeControl-Setup` è nella pagina [Releases](https://github.com/alteus83/cube-control/releases).
-**Installazione e uso:** vedi [LEGGIMI.md](LEGGIMI.md).
-**Novità di ogni versione:** vedi [NOVITA.md](NOVITA.md).
+## Cosa fa
+- **Schermata desktop** in stile AIDA64: CPU e GPU (clock, tensione, temperature), grafici
+  di utilizzo, temperatura e FPS, memorie RAM e VRAM. Colori "intelligenti": l'utilizzo alto
+  non è un allarme, le temperature seguono soglie giuste per CPU e GPU.
+- **Schermata gioco** automatica: riconosce il gioco da qualsiasi launcher (Steam, Epic, GOG,
+  Xbox, RSI...) e mostra nome, tempo di gioco, FPS con minimo/media/massimo.
+- **24 giochi con tema** (colori, sfondo, dati da mostrare), tra cui Star Citizen, Modern
+  Warfare 4, Cyberpunk 2077, Baldur's Gate 3, GTA V, Red Dead Redemption 2, Battlefield 6,
+  Apex Legends, Valorant, Counter-Strike 2, Minecraft, Forza Horizon 5, Flight Simulator,
+  Helldivers 2, Diablo IV, The Witcher 3, No Man's Sky, Elden Ring, Fortnite. I temi si
+  provano per 15 secondi dalle Impostazioni.
+- **FPS** con PresentMon, senza bisogno di RTSS.
+- **Stream Deck**: crea profili con i tasti utili di ogni gioco, li abbini tu ai giochi da un
+  menu a tendina, elimini e ripristini i profili (con copia di sicurezza). Avvisa quando un
+  gioco non ha un profilo.
+- **Impostazioni** in una finestra con schede, e scheda **Controllo** che dice se è tutto pronto.
+- **Installatore** guidato (anche il driver PawnIO per le temperature), **avvio con Windows**,
+  **aggiornamenti automatici** da GitHub con un clic.
+- Menu con il tasto destro sulla schermata; icona vicino all'orologio.
+
+## Installazione
+Scarica `CubeControl-Setup-X.Y.Z.exe` dalla pagina [Releases](https://github.com/alteus83/cube-control/releases)
+e aprilo. Tutti i dettagli sono in [LEGGIMI.md](LEGGIMI.md).

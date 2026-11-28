@@ -21,8 +21,11 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC
 ## Versioni
 - Versione in `versione.py` (ora **1.6.0**), mostrata solo nel menu del tasto destro
   accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
-- A ogni rilascio: aumenta la versione, scrivi le novità in `NOVITA.md` (sezione
-  `## X.Y.Z`, diventa il testo della Release), poi carica l'etichetta git `vX.Y.Z`.
+- **A ogni rilascio (richiesta dell'utente, sempre):** aggiorna su GitHub la descrizione e
+  le aggiunte: `README.md` (versione attuale, elenco funzioni, giochi), `LEGGIMI.md` (uso),
+  `NOVITA.md` (sezione `## X.Y.Z`, diventa il testo della Release), `GUIDA_STREAMDECK.md`
+  se cambia lo Stream Deck, e le note qui sotto. Poi aumenta la versione e carica
+  l'etichetta git `vX.Y.Z`. Controlla che ogni file sia davvero cambiato prima del commit.
   GitHub Actions (`.github/workflows/rilascio.yml`) crea exe + installatore Inno Setup
   (`installer/CubeControl.iss`) e li pubblica in Releases con il file `.sha256`.
   Ogni push su `main` crea l'installatore solo come prova (artifact, niente pubblicazione).
