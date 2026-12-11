@@ -6,8 +6,9 @@ sotto i grafici di utilizzo, temperatura, FPS e le memorie RAM e VRAM.
 
 Quando parte un gioco la schermata cambia da sola: nome del gioco, tempo di gioco, FPS
 grandi con minimo, media e massimo, CPU, GPU, RAM e VRAM, con il **tema** del gioco.
-Il gioco si riconosce da solo (è il programma che disegna fotogrammi), con qualsiasi
-launcher; i launcher stessi (Steam, RSI Launcher, Epic...) vengono ignorati.
+Il gioco si riconosce da solo, con qualsiasi launcher: è uno dei giochi con un tema, oppure un
+programma che disegna fotogrammi a tutto schermo e in primo piano. Launcher (Steam, RSI Launcher,
+Epic...) e programmi normali (telemetrie, app NVIDIA, terminale...) vengono ignorati.
 
 ---
 
@@ -113,8 +114,9 @@ programma sono anche nel file `log.txt`, nella cartella di Cube Control.
 - **Gli FPS mostrano "--":** in Controllo guarda la voce PresentMon.
 - **Il nome del gioco è strano:** in `config.toml`, sotto `[nomi_giochi]`, aggiungi una
   riga come `"eldenring.exe" = "Elden Ring"` (o scrivi `nome = "..."` nel tema).
-- **La schermata gioco parte con un programma che non è un gioco:** aggiungilo in
-  Impostazioni → Giochi e FPS → Programmi da ignorare.
+- **La schermata gioco parte con un programma che non è un gioco:** tasto destro sulla schermata
+  → **🚫 Non è un gioco**. Il programma viene ignorato da lì in poi (lo trovi in Impostazioni →
+  Giochi e FPS → Programmi da ignorare, dove puoi anche toglierlo).
 
 ---
 

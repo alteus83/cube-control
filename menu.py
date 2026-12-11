@@ -53,6 +53,8 @@ class ApiMenu:
         self._aggiornamenti = None              # controllo versioni su GitHub, collegato da main.py
         self._sensori_ok = None                 # True/False appena arrivano i primi dati (per il Controllo)
         self._lettore = None                    # lettore dei sensori, chiuso da main.chiudi_tutto
+        self._rilevatore = None                 # riconoscimento del gioco (main.py)
+        self._gioco_attuale = None              # {'nome', 'exe'} mentre c'e' la schermata gioco
 
     def _collega(self, finestra, monitor_attuale, pieno):
         self._finestra = finestra
@@ -75,8 +77,38 @@ class ApiMenu:
             "avvio_automatico": esiste(),
             "ridotto_a_icona": bool(self._cfg.get("avvio", {}).get("ridotto_a_icona", False)),
             "aggiornamento": dict(self._aggiornamenti.stato) if self._aggiornamenti else None,
+            "gioco_attuale": self._gioco_attuale,
             "demo": self._demo,
         }
+
+    def non_e_un_gioco(self):
+        """Voce del menu: il programma riconosciuto non e' un gioco -> da ignorare, e si torna al desktop."""
+        import json
+        import tomllib
+        g = self._gioco_attuale
+        if not g or not g.get("exe"):
+            return "Nessun gioco in corso"
+        exe = g["exe"].lower()
+        try:
+            with open(FILE_CONFIG, "rb") as f:
+                ignora = list(tomllib.load(f).get("fps", {}).get("ignora", []))
+        except Exception:  # noqa: BLE001
+            ignora = []
+        if exe not in [str(x).lower() for x in ignora]:
+            ignora.append(exe)
+            scrivi_config("fps", "ignora", json.dumps(ignora, ensure_ascii=False))
+        self._cfg.setdefault("fps", {})["ignora"] = ignora
+        # vale subito, senza riavviare
+        pm = getattr(getattr(self._lettore, "fps", None), "pm", None)
+        if pm is not None:
+            pm.ignora.add(exe)
+            pm._corrente = None
+        if self._rilevatore is not None:
+            self._rilevatore._attivo = self._rilevatore._nome = None
+            self._rilevatore._candidato, self._rilevatore._conta = None, 0
+        self._gioco_attuale = None
+        print(f"Non e' un gioco: {g['exe']} aggiunto ai programmi da ignorare")
+        return "ok"
 
     def installa_aggiornamento(self):
         if self._aggiornamenti is None:

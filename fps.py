@@ -48,7 +48,67 @@ IGNORA_DI_BASE = {
     # programmi normali che disegnano come un gioco (fatti con Electron e simili)
     "claude.exe", "code.exe", "ms-teams.exe", "teams.exe", "whatsapp.exe", "telegram.exe",
     "slack.exe", "notion.exe", "obsidian.exe", "elgato stream deck.exe",
+    # visti nel log di Cube Control (11/12/2026): non sono giochi
+    "windowsterminal.exe", "telemetria sc.exe", "nvidia app.exe", "nvidia broadcast.exe",
+    "csrss.exe", "windowscamera.exe", "samsungmagician.exe", "winstore.app.exe", "atom.exe",
+    "icue.exe", "gcc.exe", "minecraft.exe", "minecraftlauncher.exe",
 }
+
+
+_TEMI = {"quando": 0.0, "nomi": set()}
+
+
+def _ha_un_tema(exe):
+    """True se il programma ha un tema (cioe' e' uno dei giochi conosciuti). Elenco riletto ogni minuto."""
+    if time.monotonic() - _TEMI["quando"] > 60:
+        try:
+            from temi import elenco_temi
+            _TEMI["nomi"] = {e for t in elenco_temi() for e in t["exe"]}
+        except Exception:  # noqa: BLE001
+            _TEMI["nomi"] = set()
+        _TEMI["quando"] = time.monotonic()
+    return exe.lower() in _TEMI["nomi"]
+
+
+def _a_tutto_schermo_in_primo_piano(pid):
+    """True se la finestra in primo piano e' di questo programma e copre tutto il suo monitor."""
+    if not pid or sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = ctypes.windll.user32
+        u.GetForegroundWindow.restype = wintypes.HWND
+        h = u.GetForegroundWindow()
+        if not h:
+            return False
+        proprietario = wintypes.DWORD()
+        u.GetWindowThreadProcessId(h, ctypes.byref(proprietario))
+        if proprietario.value != int(pid):
+            return False
+        fin = wintypes.RECT()
+        u.GetWindowRect(h, ctypes.byref(fin))
+
+        class INFO(ctypes.Structure):
+            _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
+                        ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
+        u.MonitorFromWindow.restype = wintypes.HANDLE
+        mon = u.MonitorFromWindow(h, 2)                  # MONITOR_DEFAULTTONEAREST
+        info = INFO()
+        info.cbSize = ctypes.sizeof(INFO)
+        if not u.GetMonitorInfoW(mon, ctypes.byref(info)):
+            return False
+        m = info.rcMonitor
+        tolleranza = 2
+        return (fin.left <= m.left + tolleranza and fin.top <= m.top + tolleranza
+                and fin.right >= m.right - tolleranza and fin.bottom >= m.bottom - tolleranza)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def e_un_gioco(exe, pid):
+    """Un programma che disegna e' un gioco se ha un tema, o se e' a tutto schermo e in primo piano."""
+    return _ha_un_tema(exe) or _a_tutto_schermo_in_primo_piano(pid)
 
 
 _JOB = None
@@ -217,11 +277,16 @@ class LettoreFPS:
         if self.forzato:
             scelto = next((c for c in cand if c[0].lower() == self.forzato), None)
         else:
-            giochi = [c for c in cand if c[0].lower() not in self.ignora]
+            validi = [c for c in cand if c[0].lower() not in self.ignora]
             if self._corrente:       # si resta sul gioco gia' scelto, per non "ballare"
-                scelto = next((c for c in giochi if c[0] == self._corrente), None)
-            if scelto is None and giochi:
-                scelto = max(giochi, key=lambda c: c[1])
+                scelto = next((c for c in validi if c[0] == self._corrente), None)
+            if scelto is None:
+                # un programma nuovo conta come gioco solo se ha un tema, oppure se e' in primo
+                # piano e occupa tutto lo schermo (come i giochi). Cosi' Telemetria SC sull'altro
+                # monitor, il Terminale o le app NVIDIA in finestra non vengono presi per giochi.
+                giochi = [c for c in validi if e_un_gioco(c[0], self._pid.get(c[0]))]
+                if giochi:
+                    scelto = max(giochi, key=lambda c: c[1])
         self._corrente = scelto[0] if scelto else None
         if scelto is None:
             return {"attivo": True, "valore": 0, "app": None, "pid": None}

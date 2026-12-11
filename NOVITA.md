@@ -2,6 +2,14 @@
 
 La versione in uso si legge nel menu (tasto destro sulla schermata).
 
+## 1.7.2 - 11/12/2026
+- **Solo i giochi veri:** un programma sconosciuto conta come gioco solo se è in primo piano e
+  occupa tutto lo schermo; i 24 giochi con tema sono sempre riconosciuti. Telemetria SC sull'altro
+  monitor, Windows Terminal, NVIDIA App e Broadcast, Fotocamera, iCUE e simili non vengono più
+  presi per giochi (e non fanno più "saltare" la schermata durante Star Citizen).
+- Nuova voce nel menu col tasto destro: **🚫 Non è un gioco**. Se capita lo stesso un errore, un clic
+  e quel programma va tra quelli da ignorare; si torna subito al desktop.
+
 ## 1.7.1 - 28/11/2026
 - **Abbinamenti più facili:** Cube Control trova da solo il file del gioco tra quelli installati
   con **Steam** (tutte le librerie, anche su altri dischi) ed **Epic**. Se proprio deve chiederlo,

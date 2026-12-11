@@ -6,14 +6,15 @@ da 5" (800x600), con una grafica in stile AIDA64 ma **senza AIDA64**. Quando par
 gioco cambia da solo schermata, con un tema diverso per ogni gioco, e lavora in coppia
 con lo **Stream Deck**.
 
-**Versione attuale: 1.7.1** · [Scarica l'installatore](https://github.com/alteus83/cube-control/releases/latest) · [Novità](NOVITA.md)
+**Versione attuale: 1.7.2** · [Scarica l'installatore](https://github.com/alteus83/cube-control/releases/latest) · [Novità](NOVITA.md)
 
 ## Cosa fa
 - **Schermata desktop** in stile AIDA64: CPU e GPU (clock, tensione, temperature), grafici
   di utilizzo, temperatura e FPS, memorie RAM e VRAM. Colori "intelligenti": l'utilizzo alto
   non è un allarme, le temperature seguono soglie giuste per CPU e GPU.
 - **Schermata gioco** automatica: riconosce il gioco da qualsiasi launcher (Steam, Epic, GOG,
-  Xbox, RSI...) e mostra nome, tempo di gioco, FPS con minimo/media/massimo.
+  Xbox, RSI...) e mostra nome, tempo di gioco, FPS con minimo/media/massimo. Conta solo i giochi:
+  i programmi normali (telemetrie, app NVIDIA, terminale...) vengono ignorati.
 - **24 giochi con tema** (colori, sfondo, dati da mostrare), tra cui Star Citizen, Modern
   Warfare 4, Cyberpunk 2077, Baldur's Gate 3, GTA V, Red Dead Redemption 2, Battlefield 6,
   Apex Legends, Valorant, Counter-Strike 2, Minecraft, Forza Horizon 5, Flight Simulator,

@@ -346,6 +346,9 @@ async function apriMenu(x, y) {
       });
       document.getElementById("m-avvio").classList.toggle("scelta", !!st.avvio_automatico);
       document.getElementById("m-ridotto").classList.toggle("scelta", !!st.ridotto_a_icona);
+      const ng = document.getElementById("m-nongioco");      // solo con la schermata gioco
+      ng.hidden = !st.gioco_attuale;
+      if (st.gioco_attuale) ng.textContent = `🚫 Non è un gioco: ${st.gioco_attuale.nome}`;
       const agg = document.getElementById("m-aggiorna");   // compare solo se su GitHub c'e' una versione nuova
       agg.hidden = !(st.aggiornamento && st.aggiornamento.disponibile);
       if (!agg.hidden) agg.textContent = `⬆ Aggiorna alla versione ${st.aggiornamento.versione}`;
@@ -377,6 +380,13 @@ document.getElementById("m-avvio").onclick = async ev => {
 document.getElementById("m-ridotto").onclick = async ev => {
   const el = ev.currentTarget, a = api();
   if (a) el.classList.toggle("scelta", await a.imposta_ridotto(!el.classList.contains("scelta")));
+};
+document.getElementById("m-nongioco").onclick = async () => {
+  chiudiMenu();
+  if (!api()) return;
+  await api().non_e_un_gioco();
+  schermataScelta = "auto";
+  if (ultimiDati) { ultimiDati.gioco = { modo: "desktop" }; gestisciGioco(ultimiDati); GRAFICI.forEach(disegna); }
 };
 document.getElementById("m-aggiorna").onclick = () => { chiudiMenu(); api() && api().installa_aggiornamento(); };
 document.getElementById("m-impostazioni").onclick = () => { chiudiMenu(); api() && api().apri_impostazioni(); };

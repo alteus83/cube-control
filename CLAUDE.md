@@ -19,7 +19,7 @@ Prima si chiamava "GameDeck Display" (rinominato il 27/11/2026). Cartella sul PC
 (la vecchia copia in `alteus83/alteus83` è stata cancellata).
 
 ## Versioni
-- Versione in `versione.py` (ora **1.7.1**), mostrata solo nel menu del tasto destro
+- Versione in `versione.py` (ora **1.7.2**), mostrata solo nel menu del tasto destro
   accanto al nome. Il nome "Cube Control" compare sulla schermata **solo nel menu**.
 - **A ogni rilascio (richiesta dell'utente, sempre):** aggiorna su GitHub la descrizione e
   le aggiunte: `README.md` (versione attuale, elenco funzioni, giochi), `LEGGIMI.md` (uso),
@@ -107,6 +107,10 @@ del software ufficiale Elgato, non con il codice.
    giochi_visti.json -> installati.py (librerie Steam da libraryfolders.vdf + appmanifest, Epic da
    ProgramData\Epic\...\Manifests) -> finestra di scelta che accetta .exe/.lnk/.url (steam://, Epic).
    Temi: 24 giochi (15 aggiunti il 28/11/2026).
+   Riconoscimento (fps.e_un_gioco, dalla 1.7.2): un programma nuovo e' un gioco solo se ha un tema
+   o se e' in primo piano a tutto schermo (finestra = rettangolo del monitor); il gioco gia' scelto
+   resta anche senza primo piano. Voce menu "Non e' un gioco" (menu.non_e_un_gioco): aggiunge
+   l'exe a [fps] ignora, vale subito, azzera il riconoscimento.
    Chiusura: main.chiudi_tutto (chiude Impostazioni, icona, sensori, PresentMon con
    --terminate_existing_session, poi os._exit); PresentMon in un Job Windows con
    KILL_ON_JOB_CLOSE (fps._lega_a_cube_control): muore anche se Cube Control e' ucciso.

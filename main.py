@@ -94,6 +94,7 @@ def ciclo_aggiornamento(finestra, cfg, demo, api):
         timer.start()
 
     rilevatore = RilevatoreGioco(cfg)
+    api._rilevatore = rilevatore               # per "Non e' un gioco" dal menu
     ultimo_gioco = None
     nome_tema = None            # nome mostrato se il tema ne ha uno suo
     try:
@@ -102,6 +103,8 @@ def ciclo_aggiornamento(finestra, cfg, demo, api):
             dati["ora"] = time.strftime("%H:%M")
             dati["gioco"] = rilevatore.aggiorna(dati.get("fps"))
             api._sensori_ok = dati.get("sensori_ok", True) is not False   # per la scheda Controllo
+            api._gioco_attuale = ({"nome": nome_tema or dati["gioco"]["nome"], "exe": dati["gioco"]["exe"]}
+                                  if dati["gioco"]["modo"] == "gioco" else None)
             if dati["gioco"]["nome"] != ultimo_gioco:
                 ultimo_gioco = dati["gioco"]["nome"]
                 if ultimo_gioco:
